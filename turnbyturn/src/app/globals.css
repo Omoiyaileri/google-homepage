@@ -55,6 +55,12 @@
   }
 }
 
+/* Slot reel blur while spinning: the strip holds two copies, so -50% loops seamlessly. */
+@keyframes reel {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

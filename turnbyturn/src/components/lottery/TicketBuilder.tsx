@@ -2,42 +2,25 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Shuffle, Trash, Plus, Eraser, Info, Ticket as TicketIcon, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, Info, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
 import { useDemo } from "@/lib/demo/store";
 import { ApiError, buyTicket } from "@/lib/demo/api";
 import type { Ticket } from "@/lib/demo/types";
 import { useNow } from "@/lib/hooks";
 import { drawId, drawTime, getGame, headlinePrize, openDrawNo, pickInstruction, quickPick, type Game, type Line } from "@/lib/games";
-import { fmtDateTime, naira, pad } from "@/lib/format";
+import { fmtDateTime, fmtPhone, naira, pad } from "@/lib/format";
 import { useUi } from "@/components/providers/Providers";
-import { Button, ButtonLink } from "@/components/ui/Button";
 import { BallRow } from "@/components/ui/Ball";
-import { CountdownBoxes, InlineCountdown } from "@/components/ui/Countdown";
+import { InlineCountdown } from "@/components/ui/Countdown";
 import { Modal } from "@/components/ui/Modal";
 import { Receipt, ReceiptRow } from "@/components/ui/Receipt";
-import { salesCloseAt } from "@/lib/games";
+import { GameLogo } from "./GameLogo";
+import { RulesPanel } from "./RulesPanel";
 
 const MAX_LINES = 10;
 
 function lineValid(game: Game, numbers: number[], bonus: number | null) {
-  const countOk = numbers.length >= game.pickMin && numbers.length <= game.pickMax;
-  const bonusOk = !game.bonus || bonus != null;
-  return countOk && bonusOk;
-}
-
-function lineTopPrize(game: Game, numbers: number[], stake: number): string {
-  if (game.kind === "lotto") {
-    const tiers = game.lottoTiers ?? {};
-    const top = Object.values(tiers).includes("J") ? "the jackpot" : naira(stake * Math.max(...Object.values(tiers).filter((v): v is number => typeof v === "number")));
-    return `Top prize: ${top}`;
-  }
-  if (game.kind === "nap") {
-    const m = game.napTable?.[numbers.length];
-    return m ? `If all ${numbers.length} are drawn: ${naira(stake * m)}` : "";
-  }
-  const row = game.kenoTable?.[numbers.length];
-  const m = row?.[numbers.length];
-  return m ? `Hit all ${numbers.length}: ${naira(stake * m)}` : "";
+  return numbers.length >= game.pickMin && numbers.length <= game.pickMax && (!game.bonus || bonus != null);
 }
 
 export function TicketBuilder({ slug }: { slug: string }) {
@@ -49,7 +32,9 @@ export function TicketBuilder({ slug }: { slug: string }) {
 
   const [numbers, setNumbers] = useState<number[]>([]);
   const [bonus, setBonus] = useState<number | null>(null);
-  const [stake, setStake] = useState<number>(game.stakes[1] ?? game.stakes[0]);
+  const [pickType, setPickType] = useState<"manual" | "qp">("manual");
+  const [qpCount, setQpCount] = useState(game.kind === "keno" ? 5 : game.pickMin);
+  const [stake, setStake] = useState<number>(game.stakes[0]);
   const [custom, setCustom] = useState("");
   const [usingCustom, setUsingCustom] = useState(false);
   const [slip, setSlip] = useState<Line[]>([]);
@@ -57,18 +42,20 @@ export function TicketBuilder({ slug }: { slug: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Ticket | null>(null);
-  const [qpCount, setQpCount] = useState(game.kind === "keno" ? 5 : game.pickMin);
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   const effectiveStake = usingCustom ? Number(custom) : stake;
   const stakeValid = Number.isInteger(effectiveStake) && effectiveStake >= game.minStake && effectiveStake <= game.maxStake;
   const valid = lineValid(game, numbers, bonus) && stakeValid;
-  const total = slip.reduce((s, l) => s + l.stake, 0);
-  const buyLines = slip.length ? slip : valid ? [{ numbers: [...numbers].sort((a, b) => a - b), bonus: bonus ?? undefined, stake: effectiveStake }] : [];
+  const current: Line | null = valid ? { numbers: [...numbers].sort((a, b) => a - b), bonus: bonus ?? undefined, stake: effectiveStake } : null;
+  const buyLines = slip.length ? slip : current ? [current] : [];
   const buyTotal = buyLines.reduce((s, l) => s + l.stake, 0);
-  const shortfall = user ? Math.max(0, buyTotal - user.cash) : 0;
+  const played = user && n != null ? user.tickets.filter((t) => t.gameSlug === game.slug && t.drawNo === n).length : 0;
+  const prize = n == null ? null : headlinePrize(game, n);
 
   function toggle(x: number) {
     setHint(null);
+    setPickType("manual");
     setNumbers((cur) => {
       if (cur.includes(x)) return cur.filter((y) => y !== x);
       if (cur.length >= game.pickMax) {
@@ -79,10 +66,11 @@ export function TicketBuilder({ slug }: { slug: string }) {
     });
   }
 
-  function doQuickPick() {
-    const qp = quickPick(game, Math.random, qpCount);
+  function doQuickPick(count = qpCount) {
+    const qp = quickPick(game, Math.random, count);
     setNumbers(qp.numbers);
     setBonus(qp.bonus ?? null);
+    setPickType("qp");
     setHint(null);
   }
 
@@ -90,15 +78,20 @@ export function TicketBuilder({ slug }: { slug: string }) {
     setNumbers([]);
     setBonus(null);
     setHint(null);
+    setPickType("manual");
   }
 
-  function addLine() {
-    if (!valid) return;
+  function addBet() {
+    setError(null);
+    if (!current) {
+      setHint(stakeValid ? pickInstruction(game) : `Enter a stake between ${naira(game.minStake)} and ${naira(game.maxStake)}.`);
+      return;
+    }
     if (slip.length >= MAX_LINES) {
       setHint(`A ticket can have up to ${MAX_LINES} lines.`);
       return;
     }
-    setSlip((s) => [...s, { numbers: [...numbers].sort((a, b) => a - b), bonus: bonus ?? undefined, stake: effectiveStake }]);
+    setSlip((s) => [...s, current]);
     clear();
   }
 
@@ -109,7 +102,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
       return;
     }
     if (buyLines.length === 0) {
-      setError("Pick your numbers first, or add a line to your slip.");
+      setHint(pickInstruction(game));
       return;
     }
     setBusy(true);
@@ -126,131 +119,157 @@ export function TicketBuilder({ slug }: { slug: string }) {
     }
   }
 
-  const gridCols = "grid-cols-7 sm:grid-cols-10";
-  const prize = n == null ? null : headlinePrize(game, n);
+  const cell = (on: boolean, round = false) =>
+    `grid aspect-square min-h-10 place-items-center ${round ? "rounded-full" : "rounded-md"} border font-mono text-[15px] tabular-nums transition-colors ${
+      on ? "border-green-deep bg-green-deep font-semibold text-white" : "border-ink-300 bg-white text-ink-600 hover:border-green-deep hover:text-ink-900"
+    }`;
 
   return (
     <>
-      {/* Draw header */}
-      <div className="bg-ink-900 text-white">
-        <div className="container-tbt flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-5">
-          <div>
-            <p className="text-sm text-white/80">Playing for draw</p>
-            <p className="font-mono text-lg font-semibold">{n == null ? "…" : drawId(game, n)}</p>
-            <p className="text-sm text-white/85">{n == null ? " " : fmtDateTime(drawTime(game, n))}</p>
-          </div>
-          <div>
-            <p className="mb-1 text-sm text-white/80">Sales close in</p>
-            <CountdownBoxes target={n == null ? null : salesCloseAt(game, n)} size="sm" />
-          </div>
-          <div>
-            <p className="text-sm text-white/80">{prize?.label ?? "Top prize"}</p>
-            <p className="font-display text-3xl font-bold text-green-wash">{prize ? naira(prize.amount) : "—"}</p>
+      {/* Game bar */}
+      <div className="bg-willow text-white">
+        <div className="container-tbt flex h-16 items-center justify-between gap-3">
+          <Link href="/lottery" className="grid size-11 place-items-center rounded-full text-green-wash hover:bg-white/10" aria-label="Back to lottery games">
+            <ArrowLeft weight="bold" className="size-6" aria-hidden />
+          </Link>
+          <GameLogo game={game} tone="dark" className="h-12 w-auto" />
+          <div className="min-w-24 text-right text-sm leading-tight">
+            {ready && user ? (
+              <>
+                <p className="font-mono">{fmtPhone(user.phone).replace("+234 ", "0")}</p>
+                <p className="font-mono font-semibold">{naira(user.cash)}</p>
+              </>
+            ) : ready ? (
+              <button type="button" onClick={() => openAuth("login")} className="rounded-full bg-green-wash px-4 py-1.5 font-bold text-willow">
+                Login
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
 
-      <div className="container-tbt grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        {/* Builder */}
-        <section aria-labelledby="pick-heading" className="rounded-2xl bg-white p-4 shadow-card sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 id="pick-heading" className="text-2xl">
-                Pick your numbers
-              </h2>
-              <p className="mt-1 text-ink-700">{pickInstruction(game)}</p>
-            </div>
-            <p className="rounded-full bg-paper px-3 py-1.5 text-sm font-semibold" aria-live="polite">
-              {numbers.length} / {game.pickMax === game.pickMin ? game.pickMin : `${game.pickMin}–${game.pickMax}`} picked
-            </p>
-          </div>
+      {/* Draw strip */}
+      <div className="bg-green-deep text-white">
+        <div className="container-tbt flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5 text-sm">
+          <span className="inline-flex items-center gap-3 rounded-md bg-white/12 py-1 pl-3 pr-1">
+            <span className="leading-tight">
+              <span className="block font-semibold">Played Ticket</span>
+              <span className="block text-[11px] uppercase text-white/80">For this draw</span>
+            </span>
+            <span className="grid min-w-8 place-items-center rounded bg-white px-2 py-1 font-mono font-bold text-willow">{played}</span>
+          </span>
+          <span>
+            Draw <strong className="font-mono">{n == null ? "…" : drawId(game, n)}</strong> · {n == null ? "" : fmtDateTime(drawTime(game, n))}
+          </span>
+          <span>
+            Sales close in <InlineCountdown game={game} className="font-mono font-semibold" />
+          </span>
+          <span>
+            {prize?.label ?? "Top prize"} <strong className="font-display text-base">{prize ? naira(prize.amount) : "—"}</strong>
+          </span>
+        </div>
+      </div>
 
-          <fieldset className="mt-5">
-            <legend className="sr-only">Main numbers, 1 to {game.pool}</legend>
-            <div className={`grid max-w-2xl gap-1.5 ${gridCols}`}>
-              {Array.from({ length: game.pool }, (_, i) => i + 1).map((x) => {
-                const on = numbers.includes(x);
-                return (
-                  <button
-                    key={x}
-                    type="button"
-                    onClick={() => toggle(x)}
-                    aria-pressed={on}
-                    aria-label={`Number ${x}`}
-                    className={`aspect-square min-h-11 rounded-xl font-mono text-[15px] font-semibold tabular-nums transition-colors sm:text-base ${
-                      on ? "bg-willow text-white ring-2 ring-green-core ring-offset-1" : "bg-paper text-ink-900 ring-1 ring-inset ring-ink-300 hover:bg-green-wash/40 hover:ring-green-deep"
-                    }`}
-                  >
+      {/* Play area */}
+      <section aria-labelledby="pick-heading" className="bg-white pb-32">
+        <div className="mx-auto max-w-5xl px-4 pt-6">
+          <h2 id="pick-heading" className="sr-only">
+            Pick your numbers
+          </h2>
+          <p className="text-center text-[15px] text-ink-900">To play, {pickInstruction(game).charAt(0).toLowerCase() + pickInstruction(game).slice(1)}</p>
+
+          <div className={`mt-5 flex flex-col items-center justify-center gap-5 ${game.bonus ? "md:flex-row md:items-start" : ""}`}>
+            <fieldset className="w-full max-w-md">
+              <legend className="sr-only">Main numbers, 1 to {game.pool}</legend>
+              <div className={`grid gap-1.5 ${game.pool > 49 ? "grid-cols-8 sm:grid-cols-10" : "grid-cols-7"}`}>
+                {Array.from({ length: game.pool }, (_, i) => i + 1).map((x) => (
+                  <button key={x} type="button" onClick={() => toggle(x)} aria-pressed={numbers.includes(x)} aria-label={`Number ${x}`} className={cell(numbers.includes(x))}>
                     {pad(x)}
                   </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          {game.bonus && (
-            <fieldset className="mt-6">
-              <legend className="mb-2 font-semibold">
-                Pick 1 {game.bonus.name} <span className="font-normal text-ink-600">(1–{game.bonus.pool})</span>
-              </legend>
-              <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
-                {Array.from({ length: game.bonus.pool }, (_, i) => i + 1).map((x) => {
-                  const on = bonus === x;
-                  return (
-                    <button
-                      key={x}
-                      type="button"
-                      onClick={() => setBonus(on ? null : x)}
-                      aria-pressed={on}
-                      aria-label={`${game.bonus!.name} ${x}`}
-                      className={`aspect-square min-h-11 rounded-full font-mono font-semibold tabular-nums transition-colors ${
-                        on ? "bg-green-wash text-willow ring-2 ring-green-core" : "bg-paper ring-1 ring-inset ring-ink-300 hover:bg-green-wash/40"
-                      }`}
-                    >
-                      {pad(x)}
-                    </button>
-                  );
-                })}
+                ))}
               </div>
             </fieldset>
-          )}
+            {game.bonus && (
+              <>
+                <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-green-deep text-white" aria-hidden>
+                  <Plus weight="bold" className="size-4" />
+                </span>
+                <fieldset className="w-full max-w-[16rem]">
+                  <legend className="mb-1.5 text-center text-sm font-semibold text-ink-700">{game.bonus.name}</legend>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {Array.from({ length: game.bonus.pool }, (_, i) => i + 1).map((x) => (
+                      <button
+                        key={x}
+                        type="button"
+                        onClick={() => {
+                          setBonus(bonus === x ? null : x);
+                          setPickType("manual");
+                        }}
+                        aria-pressed={bonus === x}
+                        aria-label={`${game.bonus!.name} ${x}`}
+                        className={cell(bonus === x, true)}
+                      >
+                        {pad(x)}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
+          </div>
 
           {hint && (
-            <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-pending-bg px-3 py-2 text-sm font-medium text-pending">
+            <p role="status" className="mx-auto mt-4 flex max-w-xl items-center justify-center gap-2 rounded-md bg-pending-bg px-3 py-2 text-sm font-medium text-pending">
               <Info weight="fill" className="size-4 shrink-0" aria-hidden /> {hint}
             </p>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {game.pickMin !== game.pickMax && (
-              <label className="flex items-center gap-2 text-sm font-semibold">
-                Quick pick
-                <select
-                  value={qpCount}
-                  onChange={(e) => setQpCount(Number(e.target.value))}
-                  className="min-h-11 rounded-full border-2 border-ink-300 bg-white px-3 font-semibold"
-                  aria-label="How many numbers to quick pick"
-                >
-                  {Array.from({ length: game.pickMax - game.pickMin + 1 }, (_, i) => game.pickMin + i).map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <Button variant="outline" size="md" onClick={doQuickPick}>
-              <Shuffle weight="bold" className="size-4" aria-hidden /> Quick pick
-            </Button>
-            <Button variant="ghost" onClick={clear} disabled={numbers.length === 0 && bonus == null}>
-              <Eraser weight="bold" className="size-4" aria-hidden /> Clear
-            </Button>
+          <div className="mt-8 text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-ink-900">Pick Type</p>
+            <div className="mt-2 inline-flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={clear}
+                aria-pressed={pickType === "manual"}
+                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${pickType === "manual" ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
+              >
+                Manual
+              </button>
+              <button
+                type="button"
+                onClick={() => doQuickPick()}
+                aria-pressed={pickType === "qp"}
+                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${pickType === "qp" ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
+              >
+                QP
+              </button>
+              {game.pickMin !== game.pickMax && (
+                <label className="flex items-center gap-2 text-sm text-ink-700">
+                  numbers
+                  <select
+                    value={qpCount}
+                    onChange={(e) => {
+                      const c = Number(e.target.value);
+                      setQpCount(c);
+                      if (pickType === "qp") doQuickPick(c);
+                    }}
+                    className="min-h-10 rounded-md border-2 border-ink-300 bg-white px-2 font-semibold"
+                    aria-label="How many numbers to quick pick"
+                  >
+                    {Array.from({ length: game.pickMax - game.pickMin + 1 }, (_, i) => game.pickMin + i).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
           </div>
 
-          <fieldset className="mt-6 border-t border-ink-300/60 pt-5">
-            <legend className="sr-only">Stake per line</legend>
-            <p className="font-semibold">Stake per line</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-6 text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-ink-900">Bet Amount</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
               {game.stakes.map((s) => {
                 const on = !usingCustom && stake === s;
                 return (
@@ -262,7 +281,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
                       setUsingCustom(false);
                     }}
                     aria-pressed={on}
-                    className={`min-h-11 rounded-full px-4 font-semibold transition-colors ${on ? "bg-green-deep text-white" : "border-2 border-ink-300 hover:border-green-deep"}`}
+                    className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${on ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
                   >
                     {naira(s)}
                   </button>
@@ -272,155 +291,99 @@ export function TicketBuilder({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => setUsingCustom(true)}
                 aria-pressed={usingCustom}
-                className={`min-h-11 rounded-full px-4 font-semibold transition-colors ${usingCustom ? "bg-green-deep text-white" : "border-2 border-ink-300 hover:border-green-deep"}`}
+                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${usingCustom ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
               >
                 Other
               </button>
             </div>
             {usingCustom && (
-              <div className="mt-3 max-w-xs">
+              <div className="mx-auto mt-3 max-w-xs text-left">
                 <label htmlFor="custom-stake" className="text-sm font-semibold">
-                  Your stake (₦{game.minStake.toLocaleString("en-NG")}–₦{game.maxStake.toLocaleString("en-NG")})
+                  Your stake ({naira(game.minStake)}–{naira(game.maxStake)})
                 </label>
                 <div className="relative mt-1">
-                  <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center font-semibold text-ink-700">₦</span>
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-semibold text-ink-700">₦</span>
                   <input
                     id="custom-stake"
                     inputMode="numeric"
                     value={custom}
                     onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))}
-                    className="min-h-12 w-full rounded-xl border-2 border-ink-300 pl-9 pr-4 font-mono focus:border-green-deep focus:outline-none"
+                    className="min-h-11 w-full rounded-md border-2 border-ink-300 pl-8 pr-3 font-mono focus:border-green-deep focus:outline-none"
                     aria-invalid={custom !== "" && !stakeValid}
                     autoFocus
                   />
                 </div>
-                {custom !== "" && !stakeValid && <p className="mt-1 text-sm font-medium text-void">Enter a whole amount between {naira(game.minStake)} and {naira(game.maxStake)}.</p>}
               </div>
             )}
-          </fieldset>
-
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-h-11">
-              {numbers.length > 0 ? (
-                <>
-                  <BallRow numbers={[...numbers].sort((a, b) => a - b)} bonus={bonus ?? undefined} bonusName={game.bonus?.name} size="sm" tone="pick" />
-                  {valid && <p className="mt-1.5 text-sm text-ink-700">{lineTopPrize(game, numbers, effectiveStake)}</p>}
-                </>
-              ) : (
-                <p className="pt-2.5 text-sm text-ink-600">Your line will show here.</p>
-              )}
-            </div>
-            <Button onClick={addLine} disabled={!valid} className="shrink-0">
-              <Plus weight="bold" className="size-4" aria-hidden /> Add to slip
-            </Button>
           </div>
-        </section>
 
-        {/* Bet slip */}
-        <aside aria-labelledby="slip-heading" className="rounded-2xl bg-white shadow-card lg:sticky lg:top-24">
-          <div className="flex items-center justify-between rounded-t-2xl bg-willow px-5 py-4 text-white">
-            <h2 id="slip-heading" className="flex items-center gap-2 text-xl">
-              <TicketIcon weight="fill" className="size-6 text-green-wash" aria-hidden /> Bet slip
-            </h2>
-            <span className="text-sm text-white/85">
-              Closes in <InlineCountdown game={game} className="font-mono font-semibold text-white" />
-            </span>
+          <div className="mt-6 flex justify-center">
+            <button type="button" onClick={() => setRulesOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-green-core/50 bg-green-wash/40 px-4 text-[15px] text-ink-900 hover:bg-green-wash/70">
+              <Info weight="fill" className="size-5 text-green-deep" aria-hidden /> Rules To Play <strong>{game.name}</strong>
+            </button>
           </div>
-          <div className="p-5">
-            {slip.length === 0 ? (
-              <p className="text-sm text-ink-600">No lines yet. Pick your numbers and tap “Add to slip”, or buy your current line straight away.</p>
-            ) : (
-              <ol className="space-y-3">
+
+          {slip.length > 0 && (
+            <div className="mx-auto mt-8 max-w-xl rounded-xl border border-ink-300/70">
+              <p className="border-b border-ink-300/70 px-4 py-2.5 font-semibold">Your bets ({slip.length})</p>
+              <ol>
                 {slip.map((l, i) => (
-                  <li key={i} className="flex items-start justify-between gap-3 border-b border-ink-300/60 pb-3">
-                    <div>
-                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-600">
-                        Line {i + 1} · {naira(l.stake)}
-                      </p>
-                      <BallRow numbers={l.numbers} bonus={l.bonus} bonusName={game.bonus?.name} size="xs" />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSlip((s) => s.filter((_, j) => j !== i))}
-                      className="grid size-11 shrink-0 place-items-center rounded-full text-ink-600 hover:bg-void-bg hover:text-void"
-                      aria-label={`Remove line ${i + 1}`}
-                    >
-                      <Trash className="size-5" aria-hidden />
-                    </button>
+                  <li key={i} className="flex items-center justify-between gap-3 border-b border-ink-300/50 px-4 py-2.5 last:border-0">
+                    <BallRow numbers={l.numbers} bonus={l.bonus} bonusName={game.bonus?.name} size="xs" />
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono text-sm">{naira(l.stake)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSlip((s) => s.filter((_, j) => j !== i))}
+                        className="grid size-10 place-items-center rounded-full text-ink-600 hover:bg-void-bg hover:text-void"
+                        aria-label={`Remove bet ${i + 1}`}
+                      >
+                        <Trash className="size-5" aria-hidden />
+                      </button>
+                    </span>
                   </li>
                 ))}
               </ol>
-            )}
-
-            <dl className="mt-4 space-y-1 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-ink-600">Lines</dt>
-                <dd className="font-semibold">{buyLines.length}</dd>
-              </div>
-              <div className="flex justify-between text-base">
-                <dt className="font-semibold">Total stake</dt>
-                <dd className="font-mono font-semibold">{naira(slip.length ? total : buyTotal)}</dd>
-              </div>
-              {ready && user && (
-                <div className="flex justify-between">
-                  <dt className="text-ink-600">Cash balance</dt>
-                  <dd className="font-mono">{naira(user.cash)}</dd>
-                </div>
-              )}
-            </dl>
-
-            {error && (
-              <p role="alert" className="mt-4 flex gap-2 rounded-xl bg-void-bg px-3 py-2 text-sm font-medium text-void">
-                <WarningCircle weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
-              </p>
-            )}
-
-            <div className="mt-5 grid gap-2">
-              {!ready ? (
-                <span className="h-13 animate-pulse rounded-full bg-paper" aria-hidden />
-              ) : !user ? (
-                <>
-                  <Button size="lg" onClick={() => openAuth("login")}>
-                    Log in to buy
-                  </Button>
-                  <Button variant="outline" onClick={() => openAuth("register")}>
-                    Create an account
-                  </Button>
-                </>
-              ) : shortfall > 0 ? (
-                <>
-                  <p className="text-sm text-ink-700">You need {naira(shortfall)} more to buy this ticket.</p>
-                  <ButtonLink href="/account/wallet" size="lg">
-                    Deposit
-                  </ButtonLink>
-                </>
-              ) : (
-                <Button size="lg" onClick={buy} loading={busy} disabled={buyLines.length === 0}>
-                  Buy ticket{buyLines.length > 0 ? ` · ${naira(buyTotal)}` : ""}
-                </Button>
-              )}
             </div>
-            <p className="mt-4 text-xs text-ink-600">18+ only. Tickets can&apos;t be cancelled once bought. Play responsibly.</p>
-          </div>
-        </aside>
+          )}
+
+          {error && (
+            <p role="alert" className="mx-auto mt-6 flex max-w-xl gap-2 rounded-md bg-void-bg px-3 py-2 text-sm font-medium text-void">
+              <WarningCircle weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Bottom bar: ADD BET | ₦ BUY */}
+      <div className="sticky bottom-0 z-30 bg-willow/95 py-2 backdrop-blur">
+        <div className="mx-auto flex max-w-md overflow-hidden rounded-md shadow-lift">
+          <button
+            type="button"
+            onClick={addBet}
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 bg-green-deep font-semibold uppercase tracking-wide text-white hover:bg-[#00694a]"
+          >
+            Add Bet
+            <span className="grid size-6 place-items-center rounded-full bg-green-wash text-xs font-bold text-willow">{slip.length}</span>
+          </button>
+          <span className="w-px bg-willow" aria-hidden />
+          <button
+            type="button"
+            onClick={buy}
+            disabled={busy}
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 bg-green-deep font-semibold text-white hover:bg-[#00694a] disabled:opacity-60"
+          >
+            <span className="font-mono text-lg">{naira(buyTotal, { kobo: true })}</span>
+            <span className="uppercase tracking-wide">{busy ? "Buying…" : ready && !user ? "Login" : "Buy"}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Mobile quick bar */}
-      {buyLines.length > 0 && (
-        <div className="sticky bottom-0 z-30 border-t border-ink-300 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-ink-600">
-                {buyLines.length} line{buyLines.length > 1 ? "s" : ""}
-              </p>
-              <p className="font-mono text-lg font-semibold">{naira(buyTotal)}</p>
-            </div>
-            <a href="#slip-heading" className="font-semibold text-green-deep underline underline-offset-2">
-              Review slip
-            </a>
-          </div>
+      <Modal open={rulesOpen} onClose={() => setRulesOpen(false)} title={`Rules to play ${game.name}`} size="lg">
+        <div className="mt-4">
+          <RulesPanel game={game} />
         </div>
-      )}
+      </Modal>
 
       <Modal open={receipt != null} onClose={() => setReceipt(null)} title="Your ticket is in" size="sm">
         {receipt && (
@@ -444,7 +407,9 @@ export function TicketBuilder({ slug }: { slug: string }) {
               </Receipt>
             </div>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              <Button onClick={() => setReceipt(null)}>Play again</Button>
+              <button type="button" onClick={() => setReceipt(null)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-green-deep px-5 font-semibold text-white hover:bg-willow">
+                Play again
+              </button>
               <Link href="/account/tickets" className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink-900 px-5 font-semibold hover:bg-ink-900 hover:text-white">
                 My tickets
               </Link>

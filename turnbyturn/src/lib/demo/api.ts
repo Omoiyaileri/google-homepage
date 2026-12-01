@@ -294,6 +294,27 @@ export function deleteMessage(id: string) {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* Casino                                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Settle one casino round against the cash balance: debit the stake, credit any win.
+ * In production the game provider reports rounds to the wallet server-to-server.
+ */
+export function casinoRound(gameName: string, bet: number, win: number): number {
+  const now = Date.now();
+  return mutate((s) => {
+    const u = requireUser(s);
+    assertNotOnBreak(u, now);
+    if (bet > u.cash) throw new ApiError(`You need ${naira(bet - u.cash)} more to spin. Deposit or lower your bet.`);
+    const ref = `CAS-${now.toString(36).toUpperCase()}`;
+    addTx(s, u, { at: now, type: "wager", amount: bet, dir: "dr", ref, note: `Casino · ${gameName} · spin` });
+    if (win > 0) addTx(s, u, { at: now, type: "winning", amount: win, dir: "cr", ref, note: `Casino win · ${gameName}` });
+    return u.cash;
+  });
+}
+
 export async function joinNpflWaitlist(contact: string) {
   await latency();
   const value = contact.trim();

@@ -1,61 +1,62 @@
-import { HeroCarousel } from "@/components/home/HeroCarousel";
-import { HowItWorks, JackpotBand, LatestResults, PromoCards, QuickTurnLive, SectionHeading } from "@/components/home/HomeSections";
-import { DrawCard } from "@/components/lottery/DrawCard";
-import { Receipt, ReceiptRow } from "@/components/ui/Receipt";
-import { ButtonLink } from "@/components/ui/Button";
-import { GAMES } from "@/lib/games";
+import { BannerCarousel } from "@/components/home/BannerCarousel";
+import { FeaturedDrawCard, LiveDrawPanel, NpflBanner, PlayAnywhere, ResultCard, SectionTitle, TrustBlock } from "@/components/home/HomeBlocks";
+import { CasinoTile } from "@/components/casino/CasinoLobby";
+import { JackpotReel } from "@/components/casino/JackpotReel";
+import { CASINO_GAMES } from "@/lib/casino";
+import { FEATURED_GAMES, getGame, RESULT_GAMES } from "@/lib/games";
 
 export default function HomePage() {
   return (
     <>
-      <HeroCarousel />
+      <BannerCarousel />
 
-      <section className="container-tbt py-14 sm:py-16" aria-labelledby="games-heading">
-        <div id="games-heading">
-          <SectionHeading title="Lottery games" sub="Four draw games, one wallet. Pick a game and play your turn." action={{ href: "/lottery", label: "View all" }} />
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {GAMES.map((g) => (
-            <DrawCard key={g.slug} game={g} />
-          ))}
-        </div>
-        <div className="mt-8">
-          <QuickTurnLive />
-        </div>
-      </section>
-
-      <JackpotBand />
-      <HowItWorks />
-      <PromoCards />
-      <LatestResults />
-
-      <section className="container-tbt grid items-center gap-10 py-14 sm:py-20 md:grid-cols-[1.2fr_1fr]">
-        <div>
-          <h2 className="text-3xl sm:text-4xl">One ground. Same odds for everybody.</h2>
-          <p className="mt-4 max-w-2xl text-lg text-ink-700">
-            Turn By Turn is built on taking turns: in order, one after another, everyone&apos;s turn coming round. Every ticket is recorded with a draw ID and a
-            receipt, results are published for every draw, and every payout shows up in your transaction history.
-          </p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-            {["Draw ID verified", "Receipt issued", "Payout traceable"].map((t) => (
-              <li key={t} className="rounded-xl border-2 border-green-deep/25 bg-white px-4 py-3 font-semibold text-green-deep">
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/lottery">Play now</ButtonLink>
-            <ButtonLink href="/responsible-gaming" variant="outline">
-              Play responsibly
-            </ButtonLink>
+      <section aria-labelledby="lottery-games" className="container-tbt pt-10">
+        <div className="grid gap-5 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <SectionTitle title="Lottery Games" href="/lottery" id="lottery-games" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {FEATURED_GAMES.map((slug) => (
+                <FeaturedDrawCard key={slug} slug={slug} />
+              ))}
+              <FeaturedDrawCard slug="daily-turn" />
+              <FeaturedDrawCard slug="lucky-90" />
+            </div>
+          </div>
+          <div className="lg:pt-[3.75rem]">
+            <LiveDrawPanel slug="turbo-turn" />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-xs">
-          <Receipt drawLabel="TBT-0001-284" ticketId="0047-ZK" tilt>
-            <ReceiptRow label="STATUS" value="RECORDED" />
-          </Receipt>
+      </section>
+
+      <section aria-labelledby="casino-games" className="container-tbt pt-10">
+        <SectionTitle title="Casino Games" href="/casino" id="casino-games" />
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {CASINO_GAMES.slice(0, 6).map((g) => (
+            <CasinoTile key={g.slug} game={g} showDemoLink={false} />
+          ))}
+        </ul>
+      </section>
+
+      <JackpotReel />
+
+      <section className="container-tbt">
+        <NpflBanner />
+      </section>
+
+      <PlayAnywhere />
+
+      <section aria-labelledby="results-heading" className="container-tbt pb-12">
+        <h2 id="results-heading" className="mb-4 font-display text-2xl font-bold">
+          Results
+        </h2>
+        <div className="grid gap-5 md:grid-cols-3">
+          {RESULT_GAMES.map((slug) => (
+            <ResultCard key={slug} game={getGame(slug)!} />
+          ))}
         </div>
       </section>
+
+      <TrustBlock />
     </>
   );
 }

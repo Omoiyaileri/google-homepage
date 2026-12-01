@@ -1,7 +1,8 @@
 # Turn By Turn — lottery website (demo)
 
-A TurnByTurn-branded lottery site for Nigeria, rebuilt from scratch with the same
-structure and features as a white-label lottery portal:
+A TurnByTurn-branded lottery and casino site for Nigeria. Its page layouts follow a
+white-label lottery portal (icon navigation, banner strip, game cards with countdowns, game
+tile lobbies, jackpot reel, results cards) and it uses TBT colours, fonts, logo and imagery:
 
 - **Home:** hero carousel, draw cards with live countdowns, a live 5-minute draw, jackpot band, offers and latest results.
 - **Lottery:** game lobby, plus a ticket screen for each game (number grid, Quick pick, stakes, bet slip, purchase, printable-style receipt).
@@ -37,7 +38,7 @@ Everything a real platform would do server-side runs in the browser and is store
 | Settlement | `src/lib/demo/engine.ts` | Tickets settle when their draw time passes; winnings, bonus release and withdrawals post as transactions and inbox messages. |
 | NPFL sportsbook | `src/lib/integrations.ts` | Set `NEXT_PUBLIC_SPORTSBOOK_URL` to embed a provider; unset shows the waitlist. |
 
-Sample games (all times WAT):
+Sample draw games (all times WAT), defined in `src/lib/games.ts`:
 
 | Game | Format | Draws |
 | --- | --- | --- |
@@ -45,6 +46,27 @@ Sample games (all times WAT):
 | Daily Turn | 5/36 | Daily 21:00 |
 | Lucky 90 | Pick 2–5 of 90, all must play | Daily 13:00 & 19:00 |
 | Quick Turn | 1–10 spots of 80, 20 drawn | Every 5 minutes |
+| Turn 6 Bonus | 6/42 + Bonus Ball 1/10 | Tue & Fri 20:30 |
+| Mega Turn | 6/45 | Sun 20:00 |
+| Evening Turn | 5/39 | Daily 19:30 |
+| Turbo Turn | 1–8 spots of 70, 15 drawn | Every 3 minutes |
+| Midday 90 | Pick 2–5 of 90 | Daily 11:00 & 16:00 |
+| Weekend Turn | 5/49 | Sat & Sun 18:00 |
+
+## Casino and licensed provider games
+
+`/casino` lists 25 **TBT Originals**: original 3-reel, 5-line demo slots (about 95% return to
+player). They play with free demo credits, or with the simulated wallet when logged in.
+
+To show a licensed provider's game instead, add an entry to `CASINO_GAMES` in
+`src/lib/casino.ts` with:
+
+- `image`: the provider's tile artwork (put the file in `public/providers/` and use `/providers/<file>`)
+- `launchUrl`: the provider's game launch link
+
+The tile then shows the provider artwork, and the game page loads the provider's game in a frame.
+Licensed lottery draw games from a provider can be wired in the same way once their integration
+details (game list, launch links or API) are available.
 
 ## Brand
 
@@ -54,6 +76,7 @@ From the TBT Brand Guideline v1.0:
 - **Colours:** tokens in `src/app/globals.css` follow the guideline's contrast matrix. Body text only uses Ink 900/700/600 or Green Deep. Green Core is never used for text. Amber and red appear only as status colours.
 - **Type:** Syne for headlines. **Instrument Sans stands in for Halyard Display** (a licensed Adobe font); swap `--font-sans` in `globals.css` once the licence is in place.
 - **Patterns and motif:** dot-clover and inclined-ring patterns are in `src/components/brand/Patterns.tsx`. The receipt motif (“DRAW ID … VERIFIED”) is in `src/components/ui/Receipt.tsx`.
+- **Imagery:** backgrounds, receipt, kiosk and poster photos in `public/brand/img/` are cropped from the guideline PDF's own artwork.
 
 ## Still needed before launch
 

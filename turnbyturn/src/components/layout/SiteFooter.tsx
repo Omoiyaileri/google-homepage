@@ -4,8 +4,8 @@ import { Logo } from "@/components/brand/Logo";
 import { GAMES } from "@/lib/games";
 
 const columns = [
-  { title: "Lottery games", links: GAMES.map((g) => ({ href: `/lottery/${g.slug}`, label: g.name })) },
-  { title: "Results", links: [...GAMES.map((g) => ({ href: `/results/${g.slug}`, label: `${g.name} results` })), { href: "/results", label: "All results" }] },
+  { title: "Lottery games", links: [...GAMES.slice(0, 4).map((g) => ({ href: `/lottery/${g.slug}`, label: g.name })), { href: "/lottery", label: "More games" }, { href: "/casino", label: "Casino" }] },
+  { title: "Results", links: [...GAMES.slice(0, 4).map((g) => ({ href: `/results/${g.slug}`, label: `${g.name} results` })), { href: "/results", label: "More results" }] },
   {
     title: "Help",
     links: [

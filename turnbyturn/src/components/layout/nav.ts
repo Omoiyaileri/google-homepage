@@ -1,10 +1,13 @@
-export const MAIN_NAV = [
-  { href: "/lottery", label: "Lottery" },
-  { href: "/results", label: "Results" },
-  { href: "/npfl", label: "NPFL Betting", soon: true },
-  { href: "/promotions", label: "Promotions" },
-  { href: "/how-to-play", label: "How to play" },
-] as const;
+export type NavIcon = "lottery" | "casino" | "npfl" | "results" | "promotions" | "help";
+
+export const MAIN_NAV: ReadonlyArray<{ href: string; label: string; icon: NavIcon; soon?: boolean }> = [
+  { href: "/lottery", label: "Lottery", icon: "lottery" },
+  { href: "/casino", label: "Casino", icon: "casino" },
+  { href: "/npfl", label: "NPFL Betting", icon: "npfl", soon: true },
+  { href: "/results", label: "Results", icon: "results" },
+  { href: "/promotions", label: "Promotions", icon: "promotions" },
+  { href: "/how-to-play", label: "How to play", icon: "help" },
+];
 
 export const ACCOUNT_NAV = [
   { href: "/account/profile", label: "My profile", icon: "profile" },

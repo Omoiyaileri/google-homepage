@@ -1,50 +1,41 @@
 import type { Metadata } from "next";
-import { Info } from "@phosphor-icons/react/ssr";
-import { PageHero } from "@/components/layout/PageHero";
-import { DrawCard } from "@/components/lottery/DrawCard";
-import { QuickTurnLive } from "@/components/home/HomeSections";
-import { ButtonLink } from "@/components/ui/Button";
+import Link from "next/link";
+import { LotteryTile } from "@/components/lottery/LotteryTile";
 import { GAMES } from "@/lib/games";
 
 export const metadata: Metadata = { title: "Lottery games" };
 
 export default function LotteryLobbyPage() {
   return (
-    <>
-      <PageHero title="Lottery" sub="Pick a game, pick your numbers, get your receipt. Same odds for everybody." crumbs={[{ href: "/lottery", label: "Lottery" }]}>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink href="/results" variant="accent">
-            View results
-          </ButtonLink>
-          <ButtonLink href="/account/tickets" variant="outline-light">
-            My tickets
-          </ButtonLink>
-        </div>
-      </PageHero>
-
-      <section className="container-tbt py-12">
-        <h2 className="sr-only">All games</h2>
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="bg-paper py-10">
+      <div className="mx-auto max-w-5xl px-4">
+        <h1 className="sr-only">Lottery games</h1>
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {GAMES.map((g) => (
-            <DrawCard key={g.slug} game={g} />
+            <LotteryTile key={g.slug} game={g} />
           ))}
-        </div>
-        <div className="mt-8">
-          <QuickTurnLive />
+        </ul>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <Link href="/results" className="inline-flex min-h-11 w-64 items-center justify-center rounded-md bg-green-deep px-5 font-semibold text-white shadow-[0_3px_0_#003322] hover:bg-willow">
+            View Results
+          </Link>
+          <Link href="/account/tickets" className="inline-flex min-h-11 w-64 items-center justify-center rounded-md bg-green-deep px-5 font-semibold text-white shadow-[0_3px_0_#003322] hover:bg-willow">
+            View My Lottery Ticket
+          </Link>
         </div>
 
-        <aside className="mt-10 rounded-2xl border-l-4 border-green-deep bg-white p-6 shadow-card">
-          <h2 className="flex items-center gap-2 text-xl">
-            <Info weight="fill" className="size-6 text-green-deep" aria-hidden /> Good to know
-          </h2>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-ink-700">
-            <li>Every ticket is tied to one draw. You&apos;ll find its ticket number and draw ID in My Tickets.</li>
-            <li>Sales close a few minutes before each draw. Tickets bought after that go into the next draw.</li>
-            <li>Results are settled automatically when the draw closes. Winnings go straight to your cash balance.</li>
-            <li>If a connection problem interrupts a purchase and you&apos;re charged without a ticket, the stake is refunded automatically.</li>
+        <div className="mt-10 text-sm text-ink-700">
+          <p className="font-semibold italic">Note:</p>
+          <p className="mt-1">We take the following actions in the case of network issues or interruptions during a sale or a win:</p>
+          <ul className="mt-1 space-y-0.5">
+            <li>- If money has been deducted and the ticket was not placed, the stake is refunded automatically.</li>
+            <li>- Winnings are processed automatically if a game is interrupted, within 24 hours.</li>
+            <li>- If your game is interrupted mid-play, the winning amount is added to your balance.</li>
+            <li>- Every ticket keeps its draw ID and receipt in My Tickets.</li>
           </ul>
-        </aside>
-      </section>
-    </>
+        </div>
+      </div>
+    </section>
   );
 }

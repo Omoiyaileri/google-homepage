@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, List, SignOut, X } from "@phosphor-icons/react";
+import { CaretDown, Gift, List, PokerChip, Question, SignOut, SoccerBall, Ticket, Trophy, Wallet, X } from "@phosphor-icons/react";
 import { Logo } from "@/components/brand/Logo";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { useUi } from "@/components/providers/Providers";
@@ -11,7 +11,7 @@ import { useDemo } from "@/lib/demo/store";
 import { logout } from "@/lib/demo/api";
 import { initials, naira } from "@/lib/format";
 import type { PublicUser } from "@/lib/demo/types";
-import { ACCOUNT_NAV, MAIN_NAV } from "./nav";
+import { ACCOUNT_NAV, MAIN_NAV, type NavIcon } from "./nav";
 import { AccountIcon } from "./AccountIcon";
 
 function isActive(pathname: string, href: string) {
@@ -25,13 +25,13 @@ export function SiteHeader() {
   const [drawer, setDrawer] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-willow text-white shadow-[0_1px_0_rgb(255_255_255/0.08)]">
-      <div className="container-tbt flex h-16 items-center gap-4 lg:h-[72px]">
-        <Link href="/" className="shrink-0 rounded-md" aria-label="Turn By Turn home">
-          <Logo version="reversed" width={176} priority className="h-auto w-[176px] lg:w-[200px]" />
+    <header className="sticky top-0 z-40 bg-willow text-white shadow-[0_2px_0_rgb(0_0_0/0.15)]">
+      <div className="container-tbt flex h-16 items-stretch gap-3 lg:h-[72px]">
+        <Link href="/" className="flex shrink-0 items-center rounded-md" aria-label="Turn By Turn home">
+          <Logo version="reversed" width={176} priority className="h-auto w-[176px] xl:w-[196px]" />
         </Link>
 
-        <nav aria-label="Main" className="ml-4 hidden h-full items-stretch lg:flex">
+        <nav aria-label="Main" className="ml-2 hidden items-stretch lg:flex xl:ml-6">
           {MAIN_NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -39,13 +39,15 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex items-center gap-2 px-3.5 text-[15px] font-semibold transition-colors xl:px-4 ${active ? "text-white" : "text-white/80 hover:text-white"}`}
+                className={`relative flex min-w-[4.75rem] flex-col items-center justify-center gap-1 px-2 text-[11.5px] font-semibold uppercase tracking-wide transition-colors xl:min-w-[5.5rem] xl:px-3 ${
+                  active ? "bg-green-wash text-willow" : "text-white/90 hover:bg-white/8 hover:text-white"
+                }`}
               >
-                {item.label}
-                {"soon" in item && item.soon && (
-                  <span className="rounded-full bg-green-wash px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-willow">Soon</span>
+                <NavGlyph name={item.icon} className="size-7" />
+                <span className="whitespace-nowrap">{item.label}</span>
+                {item.soon && (
+                  <span className={`absolute right-1 top-1.5 rounded-full px-1.5 text-[9px] font-bold ${active ? "bg-willow text-white" : "bg-green-wash text-willow"}`}>SOON</span>
                 )}
-                <span className={`absolute inset-x-3 bottom-0 h-1 rounded-t-full bg-green-wash transition-opacity ${active ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
             );
           })}
@@ -60,27 +62,30 @@ export function SiteHeader() {
           ) : user ? (
             <>
               <span className="hidden sm:block">
-                <ButtonLink href="/account/wallet" variant="accent" size="sm">
-                  Deposit
+                <ButtonLink href="/account/wallet" variant="accent" size="sm" className="uppercase tracking-wide shadow-[0_3px_0_#005c3d]">
+                  <Wallet weight="fill" className="size-4" aria-hidden /> Deposit
                 </ButtonLink>
               </span>
-              <Link href="/account/wallet" className="rounded-lg px-1 text-right leading-tight hover:bg-white/5" aria-label={`Cash balance ${naira(user.cash)}. Open wallet`}>
-                <span className="block text-[11px] font-medium uppercase tracking-wide text-green-wash">Cash</span>
-                <span className="block font-mono text-[15px] font-semibold tabular-nums">{naira(user.cash)}</span>
+              <Link href="/account/wallet" className="rounded-lg px-1 leading-tight hover:bg-white/5" aria-label={`Cash balance ${naira(user.cash)}. Open wallet`}>
+                <span className="flex items-center gap-1.5 font-mono text-[13px] font-semibold tabular-nums">
+                  <Wallet weight="fill" className="size-3.5 text-green-wash" aria-hidden /> {naira(user.cash)}
+                </span>
+                <span className="flex items-center gap-1.5 font-mono text-[13px] tabular-nums text-white/85">
+                  <Gift weight="fill" className="size-3.5 text-green-wash" aria-hidden /> {naira(user.bonus?.status === "active" ? user.bonus.amount : 0)}
+                </span>
               </Link>
               <AccountMenu user={user} />
             </>
           ) : (
-            <>
-              <Button variant="ghost-light" size="sm" onClick={() => openAuth("login")} className="border-2 border-white/40">
-                Log in
-              </Button>
-              <span className="hidden sm:block">
-                <Button variant="accent" size="sm" onClick={() => openAuth("register")}>
-                  Register
-                </Button>
-              </span>
-            </>
+            <div className="flex overflow-hidden rounded-full bg-green-wash shadow-[0_3px_0_#005c3d]">
+              <button type="button" onClick={() => openAuth("login")} className="min-h-10 px-4 text-sm font-bold text-willow hover:bg-white sm:px-5">
+                Login
+              </button>
+              <span className="w-px bg-willow/30" aria-hidden />
+              <button type="button" onClick={() => openAuth("register")} className="min-h-10 px-4 text-sm font-bold text-willow hover:bg-white sm:px-5">
+                Register
+              </button>
+            </div>
           )}
           <button
             type="button"
@@ -98,6 +103,13 @@ export function SiteHeader() {
       <MobileDrawer open={drawer} onClose={() => setDrawer(false)} pathname={pathname} user={ready ? user : null} onAuth={(v) => { setDrawer(false); openAuth(v); }} />
     </header>
   );
+}
+
+const GLYPHS = { lottery: Ticket, casino: PokerChip, npfl: SoccerBall, results: Trophy, promotions: Gift, help: Question };
+
+function NavGlyph({ name, className }: { name: NavIcon; className?: string }) {
+  const Icon = GLYPHS[name];
+  return <Icon weight="fill" className={className} aria-hidden />;
 }
 
 function AccountMenu({ user }: { user: PublicUser }) {
@@ -240,7 +252,7 @@ function MobileDrawer({
                   className="flex min-h-12 items-center gap-2 rounded-xl px-3 text-base font-semibold hover:bg-white/10 aria-[current=page]:bg-white/10"
                 >
                   {item.label}
-                  {"soon" in item && item.soon && <span className="rounded-full bg-green-wash px-1.5 py-px text-[10px] font-bold uppercase text-willow">Soon</span>}
+                  {item.soon && <span className="rounded-full bg-green-wash px-1.5 py-px text-[10px] font-bold uppercase text-willow">Soon</span>}
                 </Link>
               </li>
             ))}
