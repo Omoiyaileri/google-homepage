@@ -15,11 +15,11 @@ export function JackpotReel({ compact }: { compact?: boolean }) {
 
   return (
     <section className={`relative isolate overflow-hidden ${compact ? "py-8" : "py-12 sm:py-16"}`} aria-label="Progressive jackpot">
-      <DotClover className="absolute inset-0 -z-10 h-full w-full text-violet/15" cols={60} rows={24} />
+      <DotClover className="absolute inset-0 -z-10 h-full w-full text-sunset/15" cols={60} rows={24} />
       <div className="container-tbt grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
         {!compact && (
           <div className="hidden text-center lg:block">
-            <p className="font-display text-8xl font-bold leading-none text-violet/25">10</p>
+            <p className="font-display text-8xl font-bold leading-none text-sunset/25">10</p>
             <p className="-mt-4 font-display text-xl font-bold text-night">JACKPOT GAMES</p>
           </div>
         )}
@@ -30,7 +30,7 @@ export function JackpotReel({ compact }: { compact?: boolean }) {
           <div className="relative mt-4 rounded-[1.5rem] bg-night p-2 shadow-lift sm:rounded-[2rem] sm:p-4">
             <div
               className="flex items-center justify-center gap-0.5 rounded-[1.1rem] px-1.5 py-2.5 sm:gap-1.5 sm:rounded-[1.4rem] sm:px-4 sm:py-3"
-              style={{ background: "linear-gradient(135deg, #6d28d9, #be185d 60%, #c2410c)" }}
+              style={{ background: "linear-gradient(135deg, #9f1239, #dc2626 55%, #c2410c)" }}
               aria-live="off"
             >
               <span className="sr-only">{value == null ? "Loading" : naira(value)}</span>
@@ -39,7 +39,7 @@ export function JackpotReel({ compact }: { compact?: boolean }) {
                   <span
                     key={i}
                     aria-hidden
-                    className="grid h-10 w-6 place-items-center rounded-md bg-white font-display text-xl font-bold text-night shadow-[inset_0_-4px_0_rgba(26,20,51,0.12)] min-[400px]:w-7 min-[400px]:text-2xl sm:h-20 sm:w-14 sm:rounded-lg sm:text-6xl"
+                    className="grid h-10 w-6 place-items-center rounded-md bg-white font-display text-xl font-bold text-night shadow-[inset_0_-4px_0_rgba(31,27,24,0.12)] min-[400px]:w-7 min-[400px]:text-2xl sm:h-20 sm:w-14 sm:rounded-lg sm:text-6xl"
                   >
                     {c}
                   </span>

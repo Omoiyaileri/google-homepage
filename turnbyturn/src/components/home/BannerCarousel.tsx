@@ -44,7 +44,7 @@ const slides: Slide[] = [
     key: "bonus",
     label: "Welcome bonus",
     href: "/promotions#welcome",
-    bg: "radial-gradient(50% 90% at 85% 100%, #ffc83d66, transparent 70%), linear-gradient(120deg, #be185d 0%, #c2410c 100%)",
+    bg: "radial-gradient(50% 90% at 85% 100%, #ffc83d66, transparent 70%), linear-gradient(120deg, #b45309 0%, #dc2626 100%)",
     content: (
       <>
         <div className="relative z-10 max-w-lg">
@@ -63,7 +63,7 @@ const slides: Slide[] = [
     key: "quick",
     label: "Quick Turn every 5 minutes",
     href: "/lottery/quick-turn",
-    bg: "radial-gradient(45% 90% at 80% 50%, #4cc3ff55, transparent 70%), linear-gradient(120deg, #6d28d9 0%, #1d4ed8 100%)",
+    bg: "radial-gradient(45% 90% at 80% 50%, #ffc83d55, transparent 70%), linear-gradient(120deg, #9f1239 0%, #c2410c 100%)",
     content: (
       <>
         <div className="relative z-10 max-w-md">
@@ -86,7 +86,7 @@ const slides: Slide[] = [
     key: "npfl",
     label: "NPFL betting coming soon",
     href: "/npfl",
-    bg: "radial-gradient(60% 120% at 80% 120%, #22c55e55, transparent 70%), linear-gradient(120deg, #1a1433 0%, #1d4ed8 100%)",
+    bg: "radial-gradient(60% 120% at 80% 120%, #16a34a66, transparent 70%), linear-gradient(120deg, #1f1b18 0%, #7c2d12 100%)",
     content: (
       <>
         <div className="relative z-10 max-w-md">

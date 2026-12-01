@@ -57,7 +57,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="container-tbt grid gap-6 py-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:py-10">
-      <aside className="bg-tbt-gradient relative isolate overflow-hidden rounded-2xl text-white lg:sticky lg:top-24">
+      <aside className="bg-pop-gradient relative isolate overflow-hidden rounded-2xl text-white lg:sticky lg:top-24">
         <RingPattern id="acct-rings" className="absolute inset-0 -z-10 text-white" opacity={0.06} />
         <div className="flex items-center gap-3 p-4 lg:block lg:p-5">
           <div className="flex min-w-0 flex-1 items-center gap-3">

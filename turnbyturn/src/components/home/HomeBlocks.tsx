@@ -19,7 +19,7 @@ export function PillLink({ href, children, tone = "sun", className = "" }: { hre
   const styles =
     tone === "sun"
       ? "bg-sun text-night shadow-[0_3px_0_#c98a00] hover:bg-white"
-      : "border-2 border-night bg-white text-night shadow-[0_2px_0_#1a1433] hover:bg-sun/40";
+      : "border-2 border-night bg-white text-night shadow-[0_2px_0_#1f1b18] hover:bg-sun/40";
   return (
     <Link href={href} className={`inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-bold transition-colors ${styles} ${className}`}>
       {children}
@@ -132,7 +132,7 @@ export function NpflBanner() {
     <Link
       href="/npfl"
       className="group relative isolate block overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-lift sm:py-14"
-      style={{ background: "radial-gradient(60% 120% at 50% 120%, #22c55e55, transparent 70%), linear-gradient(135deg, #1d4ed8 0%, #1a1433 55%, #6d28d9 100%)" }}
+      style={{ background: "radial-gradient(60% 120% at 50% 120%, #16a34a77, transparent 70%), linear-gradient(135deg, #c2410c 0%, #1f1b18 55%, #9f1239 100%)" }}
     >
       {/* Pitch markings */}
       <svg className="absolute inset-0 -z-10 h-full w-full text-white/10" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden>
@@ -186,7 +186,7 @@ export function PlayAnywhere() {
             </div>
           </div>
         </article>
-        <article className="bg-tbt-gradient relative isolate overflow-hidden rounded-2xl text-white shadow-card">
+        <article className="relative isolate overflow-hidden rounded-2xl text-white shadow-card" style={{ background: "linear-gradient(135deg, #b45309 0%, #1f1b18 100%)" }}>
           <RingPattern id="anywhere-rings" className="absolute inset-0 -z-10 text-white" opacity={0.08} />
           <div className="grid sm:min-h-56 sm:grid-cols-[1fr_42%] sm:items-center">
             <div className="p-5 sm:p-7">
@@ -257,11 +257,11 @@ export function ResultCard({ game }: { game: Game }) {
 }
 
 const PROOF_STEPS = [
-  { n: 1, Icon: Ticket, title: "Play", body: "Pick a game and stake.", color: "#ffc83d", text: "#1a1433" },
+  { n: 1, Icon: Ticket, title: "Play", body: "Pick a game and stake.", color: "#ffc83d", text: "#1f1b18" },
   { n: 2, Icon: Receipt, title: "Receive", body: "Receipt ID, timestamp and odds.", color: "#047857", text: "#ffffff" },
   { n: 3, Icon: MagnifyingGlass, title: "Verify", body: "Public results archive.", color: "#c2410c", text: "#ffffff" },
-  { n: 4, Icon: HandCoins, title: "Withdraw", body: "Payout status with timestamps.", color: "#6d28d9", text: "#ffffff" },
-  { n: 5, Icon: CheckCircle, title: "See impact", body: "Monthly “where it went”.", color: "#1d4ed8", text: "#ffffff" },
+  { n: 4, Icon: HandCoins, title: "Withdraw", body: "Payout status with timestamps.", color: "#be185d", text: "#ffffff" },
+  { n: 5, Icon: CheckCircle, title: "See impact", body: "Monthly “where it went”.", color: "#b45309", text: "#ffffff" },
 ];
 
 /** "Proof, not promises": the positioning's five-step product story. */

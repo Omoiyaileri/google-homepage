@@ -30,9 +30,9 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-pop-gradient text-white">
+    <footer className="tbt-footer text-white">
       <div className="pop-stripe h-1.5" aria-hidden />
-      <div className="container-tbt grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.2fr)] lg:py-16">
+      <div className="container-tbt grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.2fr)] lg:py-10">
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <h2 className="font-display text-lg font-bold">{col.title}</h2>
@@ -81,8 +81,8 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="bg-brand-pop border-t border-white/15">
-        <div className="container-tbt flex flex-col items-center gap-4 py-10 text-center text-sm text-white/85">
+      <div className="border-t border-white/15 bg-[#003322]">
+        <div className="container-tbt flex flex-col items-center gap-2.5 py-6 text-center text-sm text-white/85">
           <Logo version="reversed" width={220} />
           <p className="font-display text-2xl font-bold">We Rise.</p>
           <p className="max-w-3xl">

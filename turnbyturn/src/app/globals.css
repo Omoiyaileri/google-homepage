@@ -3,7 +3,7 @@
 /*
  * TurnByTurn design tokens.
  * Brand (TBT Brand Guideline v1.0): green-core, green-deep, inks and paper, plus the logo.
- * Pop palette (added on request): night, sun and the game colours below, so TBT green stays
+  * Pop palette (added on request): warm charcoal, sun and the warm game colours below, so TBT green stays
  * a balanced share of the screen (logo, proof/trust moments, a couple of games) rather than all of it.
  * Text rules:
  *  - Body text on white/paper: ink-900, ink-700, ink-600, green-deep or night.
@@ -15,27 +15,25 @@
 @theme {
   --color-green-core: #009966;
   --color-green-deep: #005c3d;
-  /* Deep indigo-night for headers, footers and dark panels (white text 17:1). */
-  --color-night: #1a1433;
-  --color-night-2: #2a2152;
+  /* Warm charcoal for dark panels (white text 16:1). No purple or blue anywhere in the palette. */
+  --color-night: #1f1b18;
+  --color-night-2: #332c27;
   /* Sun yellow for main calls to action (night text 11:1). */
   --color-sun: #ffc83d;
   --color-sun-deep: #c98a00;
-  /* Game / campaign colours (white text ≥ 4.5:1 on each). */
-  --color-violet: #6d28d9;
-  --color-berry: #be185d;
+  /* Warm colours that complement TBT green (white text >= 4.5:1 on each). */
   --color-sunset: #c2410c;
-  --color-ocean: #1d4ed8;
-  --color-cyan: #0e7490;
-  --color-magenta: #a21caf;
-  --color-indigo: #4338ca;
-  --color-amber: #b45309;
   --color-coral: #dc2626;
+  --color-berry: #be185d;
+  --color-crimson: #9f1239;
+  --color-amber: #b45309;
+  --color-mustard: #a16207;
+  --color-clay: #b4532a;
+  --color-charcoal: #292524;
+  --color-emerald: #15803d;
   /* Light glows, decorative only. */
   --color-glow-pink: #ff6fae;
   --color-glow-orange: #ff9a3d;
-  --color-glow-sky: #4cc3ff;
-  --color-glow-lilac: #b794ff;
   --color-ink-900: #212121;
   --color-ink-700: #3d3d3d;
   --color-ink-600: #5c5c5c;
@@ -57,7 +55,7 @@
 
   --radius-card: 1rem;
   --shadow-card: 0 1px 2px rgb(33 33 33 / 0.06), 0 8px 24px -12px rgb(33 33 33 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(33 33 33 / 0.08), 0 16px 40px -16px rgb(26 20 51 / 0.4);
+  --shadow-lift: 0 2px 4px rgb(33 33 33 / 0.08), 0 16px 40px -16px rgb(31 27 24 / 0.4);
 
   --animate-fade-in: fade-in 200ms ease-out;
   --animate-slide-up: slide-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -139,28 +137,46 @@
       linear-gradient(135deg, var(--color-green-deep) 0%, #003322 70%);
   }
 
-  /* Pop gradient: night field with violet, berry and orange glows. Headers of pages, footer. */
+  /* Pop gradient: warm charcoal field with sunset, crimson and sun glows. Page headers, account panel. */
   .bg-pop-gradient {
     background-color: var(--color-night);
     background-image:
-      radial-gradient(60% 120% at 0% 0%, rgb(109 40 217 / 0.75) 0%, rgb(109 40 217 / 0) 70%),
-      radial-gradient(50% 110% at 100% 100%, rgb(190 24 93 / 0.7) 0%, rgb(190 24 93 / 0) 70%),
-      radial-gradient(35% 80% at 75% 0%, rgb(255 154 61 / 0.35) 0%, rgb(255 154 61 / 0) 70%);
+      radial-gradient(60% 120% at 0% 0%, rgb(194 65 12 / 0.85) 0%, rgb(194 65 12 / 0) 70%),
+      radial-gradient(50% 110% at 100% 100%, rgb(159 18 57 / 0.8) 0%, rgb(159 18 57 / 0) 70%),
+      radial-gradient(35% 80% at 78% 0%, rgb(255 200 61 / 0.35) 0%, rgb(255 200 61 / 0) 70%);
   }
 
-  /* Brand + pop: TBT green field with violet and orange glows. Page headers. */
+  /* Footer: TBT green with warm sun and orange glows as the complement. */
+  .tbt-footer {
+    background-color: #003322;
+    background-image:
+      radial-gradient(40% 90% at 100% 0%, rgb(255 154 61 / 0.38) 0%, rgb(255 154 61 / 0) 70%),
+      radial-gradient(35% 80% at 0% 100%, rgb(255 200 61 / 0.22) 0%, rgb(255 200 61 / 0) 70%),
+      linear-gradient(135deg, var(--color-green-deep) 0%, #003322 75%);
+  }
+
+  /* Navigation bar: TBT green, Inked Willow (#003322) under the logo into Green Deep.
+     White text ≥ 8:1 across the whole gradient; the reversed logo sits on Inked Willow as the guideline asks. */
+  .tbt-nav {
+    background-color: #003322;
+    background-image: linear-gradient(90deg, #003322 0%, #003322 22%, var(--color-green-deep) 100%);
+  }
+
+  /* Brand + warm: TBT green blending into charcoal and sunset. */
   .bg-brand-pop {
     background-color: #003322;
     background-image:
-      radial-gradient(35% 90% at 92% 110%, rgb(255 154 61 / 0.5) 0%, rgb(255 154 61 / 0) 70%),
-      linear-gradient(105deg, var(--color-green-deep) 0%, #003322 38%, var(--color-night-2) 66%, var(--color-violet) 100%);
+      radial-gradient(35% 90% at 92% 110%, rgb(255 200 61 / 0.45) 0%, rgb(255 200 61 / 0) 70%),
+      linear-gradient(105deg, var(--color-green-deep) 0%, #003322 40%, var(--color-night-2) 68%, var(--color-sunset) 100%);
   }
+
 
 
   /* A thin multi-colour stripe used above the footer and under the header on mobile. */
   .pop-stripe {
-    background-image: linear-gradient(90deg, var(--color-violet), var(--color-berry) 25%, var(--color-sunset) 45%, var(--color-sun) 60%, var(--color-green-core) 80%, var(--color-ocean));
+    background-image: linear-gradient(90deg, var(--color-green-core), var(--color-sun) 30%, var(--color-sunset) 55%, var(--color-coral) 75%, var(--color-berry));
   }
+
 
   /* Per-game gradient: set --g-from, --g-to and --g-glow inline. */
   .bg-game {

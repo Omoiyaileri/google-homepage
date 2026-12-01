@@ -20,10 +20,10 @@ const LOGOS: Record<string, { balls: string[]; line1: string; line2: string }> =
 export function GameLogo({ game, tone = "light", className = "" }: { game: Game; tone?: "light" | "dark"; className?: string }) {
   const spec = LOGOS[game.slug] ?? { balls: [game.mark], line1: game.name.toUpperCase(), line2: "" };
   const pal = PALETTES[game.theme];
-  const ink = tone === "dark" ? "#ffffff" : "#1a1433";
+  const ink = tone === "dark" ? "#ffffff" : "#1f1b18";
   const accent = tone === "dark" ? "#ffc83d" : pal.from;
   const ballFills = tone === "dark" ? ["#ffffff", "#ffc83d", pal.glow] : [pal.from, "#ffc83d", pal.to];
-  const ballText = tone === "dark" ? [pal.to, "#1a1433", "#1a1433"] : ["#ffffff", "#1a1433", "#ffffff"];
+  const ballText = tone === "dark" ? [pal.to, "#1f1b18", "#1f1b18"] : ["#ffffff", "#1f1b18", "#ffffff"];
   const single = spec.balls.length === 1;
   // Syne capitals run about 0.86em wide; size line 1 so it always fits the space right of the balls.
   const textX = single ? 92 : 104;

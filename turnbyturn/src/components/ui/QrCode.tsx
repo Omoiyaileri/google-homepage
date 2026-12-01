@@ -10,7 +10,7 @@ export function QrCode({ path, size = 72, label }: { path: string; size?: number
   useEffect(() => {
     let cancelled = false;
     const url = new URL(path, window.location.origin).toString();
-    QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#1a1433", light: "#ffffff" } })
+    QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#1f1b18", light: "#ffffff" } })
       .then((s) => !cancelled && setSvg(s))
       .catch(() => !cancelled && setSvg(null));
     return () => {

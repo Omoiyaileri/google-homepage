@@ -74,9 +74,9 @@ From the TBT Brand Guideline v1.0, plus a pop palette added on request:
 
 - **Logo:** vector artwork extracted unedited from the guideline PDF, in `public/brand/`. Phones show the icon mark only in the header.
 - **Colours:** tokens are in `src/app/globals.css`.
-  - TBT green (`green-core`, `green-deep`) is kept for brand and trust moments: page headers (blended into violet), the footer band, the proof section, the account area, the wallet card and some games.
-  - Everything else uses the pop palette: `night` (indigo) for the header and dark panels, `sun` (yellow) for main actions, and violet, berry, sunset, ocean, cyan, magenta, indigo, amber and coral for games. Each game has its own palette in `PALETTES` in `src/lib/games.ts`.
-  - Measured on nine desktop pages, green is 15–28% of the coloured area (22% overall).
+  - **TBT green** is used for the navigation bar (`.tbt-nav`), the footer (`.tbt-footer`, with warm sun and orange glows), the proof section, the wallet card and two games.
+  - **Warm complements** cover everything else (no purple or blue anywhere): sun yellow for main actions, a warm charcoal (`night`) for dark panels, and sunset, coral, berry, crimson, amber, mustard and clay. Page headers use `.bg-pop-gradient` (charcoal with sunset, crimson and sun glows). Each game has its own palette in `PALETTES` in `src/lib/games.ts`.
+  - Measured on ten desktop pages, green is 10–45% of the page area (32% on average), with 0% purple or blue.
 - **Type:** Syne for headlines. **Instrument Sans stands in for Halyard Display** (a licensed Adobe font); swap `--font-sans` in `globals.css` once the licence is in place.
 - **Patterns and motif:** dot-clover and inclined-ring patterns are in `src/components/brand/Patterns.tsx`. The receipt motif (“DRAW ID … VERIFIED”) is in `src/components/ui/Receipt.tsx`.
 - **Imagery:** backgrounds, receipt, kiosk and poster photos in `public/brand/img/` are cropped from the guideline PDF's own artwork.

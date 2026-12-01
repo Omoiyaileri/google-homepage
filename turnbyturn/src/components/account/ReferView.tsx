@@ -34,7 +34,7 @@ export function ReferView() {
   return (
     <>
       <AccountHeader title="Refer a friend" sub={`Get ${naira(REFERRAL_REWARD)} for every friend who joins and makes a first deposit.`} />
-      <div className="bg-[linear-gradient(120deg,#6d28d9,#be185d)] rounded-2xl p-6 text-white shadow-card sm:p-8">
+      <div className="bg-[linear-gradient(120deg,#be185d,#c2410c)] rounded-2xl p-6 text-white shadow-card sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-sun">Your referral code</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <span className="rounded-xl bg-white px-4 py-2 font-mono text-2xl font-semibold tracking-widest text-night">{user.referralCode}</span>

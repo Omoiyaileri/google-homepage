@@ -27,7 +27,7 @@ const promos = [
   {
     id: "refer",
     Icon: HandCoins,
-    tone: "bg-tbt-gradient",
+    tone: "bg-[linear-gradient(120deg,#b45309,#7c2d12)]",
     title: "Refer a friend",
     lede: `Get ${naira(REFERRAL_REWARD)} for every friend who joins with your code and makes a first deposit.`,
     cta: { href: "/account/refer", label: "Get your code" },
@@ -41,7 +41,7 @@ const promos = [
   {
     id: "npfl",
     Icon: SoccerBall,
-    tone: "bg-[linear-gradient(120deg,#1a1433,#0e7490)]",
+    tone: "bg-[linear-gradient(120deg,#1f1b18,#9f1239)]",
     title: "NPFL launch offer",
     lede: "NPFL betting is coming. Join the waitlist to hear about the launch offer first.",
     cta: { href: "/npfl", label: "Join the waitlist" },

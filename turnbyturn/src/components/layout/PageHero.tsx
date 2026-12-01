@@ -17,7 +17,7 @@ export function PageHero({
   patternId?: string;
 }) {
   return (
-    <section className="bg-brand-pop relative isolate overflow-hidden text-white">
+    <section className="bg-pop-gradient relative isolate overflow-hidden text-white">
       <RingPattern id={patternId} className="absolute inset-0 -z-10 text-white" opacity={0.07} />
       <div className="container-tbt py-10 sm:py-12">
         {crumbs.length > 0 && (

@@ -16,8 +16,8 @@ const REPORT = {
     { label: "Prizes paid to players", pct: 52, color: "#047857", Icon: Trophy, note: "Paid to winners' wallets, every draw." },
     { label: "Retail agents & jobs", pct: 14, color: "#c2410c", Icon: Briefcase, note: "Commissions for kiosk and street agents." },
     { label: "Good causes & community", pct: 8, color: "#be185d", Icon: HandCoins, note: "Allocated by the community fund panel." },
-    { label: "Taxes & regulatory levies", pct: 12, color: "#1d4ed8", Icon: Scales, note: "Paid to the regulator and tax authorities." },
-    { label: "Operations", pct: 14, color: "#6d28d9", Icon: Buildings, note: "Platform, payments, support and security." },
+    { label: "Taxes & regulatory levies", pct: 12, color: "#292524", Icon: Scales, note: "Paid to the regulator and tax authorities." },
+    { label: "Operations", pct: 14, color: "#b45309", Icon: Buildings, note: "Platform, payments, support and security." },
   ],
 };
 

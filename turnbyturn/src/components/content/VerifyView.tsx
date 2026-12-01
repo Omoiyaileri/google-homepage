@@ -87,9 +87,33 @@ export function VerifyView() {
               <span className="font-mono">TBT-0001-95</span>.
             </span>
           </p>
-        ) : null}
+        ) : (
+          <HowToVerify />
+        )}
       </div>
     </div>
+  );
+}
+
+const HOW = [
+  { title: "Find your ticket ID", body: "It's on every receipt (e.g. 0050-PZ), in My Tickets, and behind the receipt's QR code.", color: "#c2410c" },
+  { title: "Check the draw ID", body: "Each draw has a permanent ID (e.g. TBT-0001-95) with its time, numbers, winners and total payout.", color: "#047857" },
+  { title: "See your payout", body: "A verified ticket shows its lines, which numbers matched and when the payout reached your wallet.", color: "#be185d" },
+];
+
+function HowToVerify() {
+  return (
+    <ol className="grid gap-4 sm:grid-cols-3">
+      {HOW.map((h, i) => (
+        <li key={h.title} className="rounded-2xl bg-white p-5 shadow-card">
+          <span className="grid size-9 place-items-center rounded-lg font-display font-bold text-white" style={{ background: h.color }}>
+            {i + 1}
+          </span>
+          <p className="mt-3 font-semibold">{h.title}</p>
+          <p className="mt-1 text-sm text-ink-700">{h.body}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 

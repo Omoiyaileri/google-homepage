@@ -26,7 +26,7 @@ export function SiteHeader() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 bg-night text-white shadow-[0_2px_0_rgb(0_0_0/0.15)]">
+    <header className="tbt-nav sticky top-0 z-40 text-white shadow-[0_2px_0_rgb(0_0_0/0.15)]">
       <div className="container-tbt flex h-16 items-stretch gap-3 lg:h-[72px]">
         <Link href="/" className="flex shrink-0 items-center rounded-md" aria-label="Turn By Turn home">
           <Symbol version="reversed" size={64} className="h-auto w-16 lg:hidden" />
@@ -106,7 +106,7 @@ export function SiteHeader() {
       <MobileDrawer open={drawer} onClose={() => setDrawer(false)} pathname={pathname} user={ready ? user : null} onAuth={(v) => { setDrawer(false); openAuth(v); }} />
     </header>
       {/* Mobile section bar: icons over labels, scrolls sideways */}
-      <nav aria-label="Sections" className="border-t border-white/10 bg-night lg:hidden">
+      <nav aria-label="Sections" className="tbt-nav border-t border-white/10 lg:hidden">
         <ul className="scrollbar-none flex overflow-x-auto px-2">
           {MAIN_NAV.map((item) => {
             const active = isActive(pathname, item.href);
@@ -248,7 +248,7 @@ function MobileDrawer({
   return (
     <div className="fixed inset-0 z-50 lg:hidden" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
       <button type="button" className="absolute inset-0 animate-fade-in bg-ink-900/60" aria-label="Close menu" onClick={onClose} />
-      <div className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] animate-fade-in flex-col overflow-y-auto bg-night text-white shadow-lift">
+      <div className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] animate-fade-in flex-col overflow-y-auto bg-[#003322] text-white shadow-lift">
         <div className="flex h-16 items-center justify-between px-4">
           <span className="font-display text-lg font-bold">Menu</span>
           <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="Close menu">

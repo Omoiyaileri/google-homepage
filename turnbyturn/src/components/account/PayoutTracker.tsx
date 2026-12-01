@@ -20,7 +20,7 @@ const LABEL: Record<PayoutStage, string> = { processing: "Processing", approved:
 export function PayoutStageBadge({ tx }: { tx: Tx }) {
   const now = useNow(5000);
   const stage = now == null ? "processing" : payoutStage(tx, now);
-  const cls = stage === "paid" ? "bg-green-deep text-white" : stage === "approved" ? "bg-ocean text-white" : "bg-pending-bg text-pending";
+  const cls = stage === "paid" ? "bg-green-deep text-white" : stage === "approved" ? "bg-amber text-white" : "bg-pending-bg text-pending";
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${cls}`}>Payout: {LABEL[stage]}</span>;
 }
 
