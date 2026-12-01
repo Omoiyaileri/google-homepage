@@ -17,10 +17,10 @@ export function ResultsTabs() {
               key={t.href}
               href={t.href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-13 shrink-0 items-center px-4 font-semibold transition-colors ${active ? "text-green-deep" : "text-ink-700 hover:text-ink-900"}`}
+              className={`relative flex min-h-13 shrink-0 items-center px-4 font-semibold transition-colors ${active ? "text-night" : "text-ink-700 hover:text-ink-900"}`}
             >
               {t.label}
-              <span className={`absolute inset-x-3 bottom-0 h-1 rounded-t-full bg-green-deep ${active ? "" : "hidden"}`} aria-hidden />
+              <span className={`absolute inset-x-3 bottom-0 h-1 rounded-t-full bg-berry ${active ? "" : "hidden"}`} aria-hidden />
             </Link>
           );
         })}

@@ -20,7 +20,7 @@ export function CountdownBoxes({ target, tone = "dark", size = "md" }: { target:
   const box =
     tone === "dark"
       ? "bg-white text-ink-900"
-      : "bg-willow text-white";
+      : "bg-night text-white";
   const label = tone === "dark" ? "text-white/80" : "text-ink-600";
   const dim = size === "sm" ? "min-w-9 h-9 text-base" : "min-w-11 h-11 text-lg";
   return (

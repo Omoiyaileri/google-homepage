@@ -37,7 +37,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
     return (
       <div className="container-tbt py-16">
         <div className="mx-auto max-w-md rounded-2xl bg-white p-8 text-center shadow-card">
-          <span className="mx-auto grid size-14 place-items-center rounded-full bg-green-wash/60 text-willow">
+          <span className="mx-auto grid size-14 place-items-center rounded-full bg-sun/60 text-night">
             <LockKey weight="fill" className="size-7" aria-hidden />
           </span>
           <h1 className="mt-4 text-2xl">Log in to see your account</h1>
@@ -57,37 +57,46 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="container-tbt grid gap-6 py-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:py-10">
-      <aside className="relative isolate overflow-hidden rounded-2xl bg-willow text-white lg:sticky lg:top-24">
-        <RingPattern id="acct-rings" className="absolute inset-0 -z-10 text-green-core" opacity={0.12} />
-        <div className="flex items-center gap-3 p-5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-green-wash font-display text-lg font-bold text-willow">{initials(user.firstName, user.lastName)}</span>
-          <div className="min-w-0">
-            <p className="truncate font-semibold">
-              {user.firstName} {user.lastName}
-            </p>
-            <p className="text-sm text-white/80">Player ID {user.playerId}</p>
+      <aside className="bg-tbt-gradient relative isolate overflow-hidden rounded-2xl text-white lg:sticky lg:top-24">
+        <RingPattern id="acct-rings" className="absolute inset-0 -z-10 text-white" opacity={0.06} />
+        <div className="flex items-center gap-3 p-4 lg:block lg:p-5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sun font-display text-lg font-bold text-night lg:size-12">{initials(user.firstName, user.lastName)}</span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold">
+                {user.firstName} {user.lastName}
+              </p>
+              <p className="text-sm text-white/80">Player ID {user.playerId}</p>
+            </div>
+          </div>
+          <div className="shrink-0 text-right lg:mt-4 lg:rounded-xl lg:bg-white/8 lg:p-3 lg:text-left">
+            <p className="text-xs font-semibold uppercase tracking-wide text-sun">Cash balance</p>
+            <p className="font-mono text-lg font-semibold lg:text-xl">{naira(user.cash)}</p>
+            {user.bonus?.status === "active" && <p className="hidden text-sm text-white/85 lg:block">Bonus {naira(user.bonus.amount)} (locked)</p>}
           </div>
         </div>
-        <div className="mx-5 mb-4 rounded-xl bg-white/8 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-green-wash">Cash balance</p>
-          <p className="font-mono text-xl font-semibold">{naira(user.cash)}</p>
-          {user.bonus?.status === "active" && <p className="text-sm text-white/85">Bonus {naira(user.bonus.amount)} (locked)</p>}
-        </div>
         <nav aria-label="My account">
-          <ul className="scrollbar-none flex gap-1 overflow-x-auto px-3 pb-3 lg:block lg:space-y-0.5 lg:overflow-visible">
+          <ul className="grid grid-cols-4 gap-1 px-2 pb-2 lg:block lg:space-y-0.5 lg:px-3 lg:pb-3">
             {ACCOUNT_NAV.map((item) => {
               const active = pathname === item.href;
               return (
-                <li key={item.href} className="shrink-0">
+                <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors ${active ? "bg-green-wash text-willow" : "text-white/90 hover:bg-white/10 hover:text-white"}`}
+                    className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold transition-colors lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-[15px] lg:font-medium ${
+                      active ? "bg-sun text-night" : "text-white/90 hover:bg-white/10 hover:text-white"
+                    }`}
                   >
                     <AccountIcon name={item.icon} className="size-5 shrink-0" />
-                    <span className="whitespace-nowrap">{item.label}</span>
+                    <span className="whitespace-nowrap lg:hidden">{item.short}</span>
+                    <span className="hidden whitespace-nowrap lg:inline">{item.label}</span>
                     {item.icon === "inbox" && user.unread > 0 && (
-                      <span className={`ml-auto rounded-full px-2 text-xs font-bold ${active ? "bg-willow text-white" : "bg-green-wash text-willow"}`}>{user.unread}</span>
+                      <span
+                        className={`absolute right-1.5 top-1 rounded-full px-1.5 text-[10px] font-bold lg:static lg:ml-auto lg:px-2 lg:text-xs ${active ? "bg-night text-white" : "bg-sun text-night"}`}
+                      >
+                        {user.unread}
+                      </span>
                     )}
                   </Link>
                 </li>
@@ -122,9 +131,9 @@ export function StatusBadge({ status }: { status: "pending" | "won" | "lost" | "
     pending: "bg-pending-bg text-pending",
     won: "bg-green-deep text-white",
     lost: "bg-paper text-ink-700 ring-1 ring-inset ring-ink-300",
-    completed: "bg-green-wash/60 text-willow",
+    completed: "bg-sun/60 text-night",
     failed: "bg-void-bg text-void",
-    active: "bg-green-wash/60 text-willow",
+    active: "bg-sun/60 text-night",
     released: "bg-green-deep text-white",
     expired: "bg-paper text-ink-700 ring-1 ring-inset ring-ink-300",
   };
@@ -137,7 +146,7 @@ export function Pagination({ page, pages, onPage }: { page: number; pages: numbe
   const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1);
   return (
     <nav aria-label="Pagination" className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
-      <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className="min-h-11 rounded-full px-4 font-semibold text-green-deep hover:bg-green-wash/40 disabled:text-ink-400 disabled:hover:bg-transparent">
+      <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className="min-h-11 rounded-full px-4 font-semibold text-green-deep hover:bg-sun/40 disabled:text-ink-400 disabled:hover:bg-transparent">
         Previous
       </button>
       {nums.map((p, i) => (
@@ -147,13 +156,13 @@ export function Pagination({ page, pages, onPage }: { page: number; pages: numbe
             type="button"
             onClick={() => onPage(p)}
             aria-current={p === page ? "page" : undefined}
-            className={`grid size-11 place-items-center rounded-full font-semibold ${p === page ? "bg-green-deep text-white" : "hover:bg-green-wash/40"}`}
+            className={`grid size-11 place-items-center rounded-full font-semibold ${p === page ? "bg-green-deep text-white" : "hover:bg-sun/40"}`}
           >
             {p}
           </button>
         </span>
       ))}
-      <button type="button" disabled={page === pages} onClick={() => onPage(page + 1)} className="min-h-11 rounded-full px-4 font-semibold text-green-deep hover:bg-green-wash/40 disabled:text-ink-400 disabled:hover:bg-transparent">
+      <button type="button" disabled={page === pages} onClick={() => onPage(page + 1)} className="min-h-11 rounded-full px-4 font-semibold text-green-deep hover:bg-sun/40 disabled:text-ink-400 disabled:hover:bg-transparent">
         Next
       </button>
     </nav>

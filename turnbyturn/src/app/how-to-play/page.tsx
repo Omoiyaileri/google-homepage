@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle, Receipt, Ticket, UserPlus, Wallet } from "@phosphor-icons/react/ssr";
+import { CheckCircle, HandCoins, MagnifyingGlass, Receipt, Ticket } from "@phosphor-icons/react/ssr";
 import { PageHero } from "@/components/layout/PageHero";
 import { RulesPanel } from "@/components/lottery/RulesPanel";
 import { ButtonLink } from "@/components/ui/Button";
@@ -8,23 +8,23 @@ import { GAMES } from "@/lib/games";
 export const metadata: Metadata = { title: "How to play" };
 
 const steps = [
-  { Icon: UserPlus, title: "Create your account", body: "Register with your mobile number. You must be 18 or older." },
-  { Icon: Wallet, title: "Add money", body: "Deposit by card, bank transfer or USSD. Your first deposit gets a 100% bonus." },
-  { Icon: Ticket, title: "Pick your numbers", body: "Choose a game, pick numbers or tap Quick pick, and choose your stake." },
-  { Icon: Receipt, title: "Keep your receipt", body: "Every ticket gets a ticket number and a draw ID, saved in My Tickets." },
-  { Icon: CheckCircle, title: "Check the result", body: "Results publish when the draw closes. Wins land in your wallet automatically." },
+  { Icon: Ticket, title: "Play", body: "Pick a game, choose your numbers or Quick Pick, and set your stake. Odds are shown before you buy." },
+  { Icon: Receipt, title: "Receive", body: "Every ticket gets a receipt ID, timestamp, draw ID and odds, saved in My Tickets." },
+  { Icon: MagnifyingGlass, title: "Verify", body: "Check your ticket or any draw in the public results archive, or scan the receipt's QR code." },
+  { Icon: HandCoins, title: "Withdraw", body: "Wins go to your wallet at once. Withdrawals show Processing, Approved and Paid with times." },
+  { Icon: CheckCircle, title: "See impact", body: "Each month we publish where the money went: prizes, jobs, community, taxes, operations." },
 ];
 
 export default function HowToPlayPage() {
   return (
     <>
-      <PageHero title="How to play" sub="Five steps from sign-up to result. Then the rules for each game." crumbs={[{ href: "/how-to-play", label: "How to play" }]} />
+      <PageHero title="How to play" sub="Play, receive, verify, withdraw, see impact. Then the rules, prizes and odds for each game." crumbs={[{ href: "/how-to-play", label: "How to play" }]} />
       <section className="container-tbt py-12">
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map(({ Icon, title, body }, i) => (
             <li key={title} className="rounded-2xl bg-white p-5 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-xl bg-green-wash/50 text-willow">
+                <span className="grid size-11 place-items-center rounded-xl bg-sun/50 text-night">
                   <Icon weight="fill" className="size-6" aria-hidden />
                 </span>
                 <span className="font-display text-3xl font-bold text-ink-300" aria-hidden>

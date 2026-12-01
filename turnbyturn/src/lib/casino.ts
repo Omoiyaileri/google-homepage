@@ -31,39 +31,32 @@ export interface CasinoGame {
   launchUrl?: string;
 }
 
-const W = "#003322"; // Inked Willow
-const D = "#005c3d"; // Green Deep
-const C = "#009966"; // Green Core
-const G = "#9fdbc7"; // Green Wash
-const K = "#212121"; // Ink 900
-const K7 = "#3d3d3d"; // Ink 700
-
 export const CASINO_GAMES: CasinoGame[] = [
-  { slug: "clover-turn", name: "Clover Turn", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: [D, W, G], symbols: ["Clover", "Crown", "Diamond", "Bell", "Cherries", "Coins"] },
-  { slug: "naira-nights", name: "Naira Nights", provider: "TBT Originals", categories: ["slots", "new"], colors: [K, W, C], symbols: ["CurrencyNgn", "Moon", "Star", "Diamond", "Bell", "Coins"] },
-  { slug: "lucky-stallion", name: "Lucky Stallion", provider: "TBT Originals", categories: ["slots"], colors: [W, K, G], symbols: ["Horse", "Trophy", "Medal", "Crown", "Clover", "Coins"] },
-  { slug: "lagos-lights", name: "Lagos Lights", provider: "TBT Originals", categories: ["slots", "new"], colors: [C, D, "#ffffff"], symbols: ["Lightbulb", "Star", "MusicNotes", "Diamond", "Bell", "Cherries"] },
-  { slug: "diamond-drift", name: "Diamond Drift", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: [K7, K, G], symbols: ["Diamond", "Crown", "Sparkle", "Star", "Bell", "Coins"] },
-  { slug: "seven-streak", name: "Seven Streak", provider: "TBT Originals", categories: ["classic"], colors: [D, K, G], symbols: ["Star", "Bell", "Cherries", "Orange", "Clover", "Coins"] },
-  { slug: "emerald-rush", name: "Emerald Rush", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: [C, W, G], symbols: ["Diamond", "Clover", "Crown", "Sparkle", "Bell", "Coins"] },
-  { slug: "turn-wheel", name: "Turn Wheel", provider: "TBT Originals", categories: ["classic", "jackpot"], colors: [W, D, G], symbols: ["Sun", "Star", "Clover", "Bell", "Cherries", "Coins"] },
-  { slug: "bell-rally", name: "Bell Rally", provider: "TBT Originals", categories: ["classic"], colors: [K, D, G], symbols: ["Bell", "Star", "Cherries", "Orange", "Clover", "Coins"] },
-  { slug: "star-turn", name: "Star Turn", provider: "TBT Originals", categories: ["slots"], colors: [D, C, "#ffffff"], symbols: ["Star", "Planet", "Rocket", "Sparkle", "Moon", "Coins"] },
-  { slug: "fire-turn", name: "Fire Turn", provider: "TBT Originals", categories: ["slots", "new"], colors: [K, K7, G], symbols: ["Fire", "Lightning", "Star", "Crown", "Bell", "Coins"] },
-  { slug: "storm-turn", name: "Storm Turn", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: [W, K, C], symbols: ["Lightning", "Moon", "Star", "Diamond", "Bell", "Coins"] },
-  { slug: "palm-paradise", name: "Palm Paradise", provider: "TBT Originals", categories: ["slots"], colors: [C, D, G], symbols: ["TreePalm", "Sun", "Fish", "FlowerLotus", "Orange", "Coins"] },
-  { slug: "deep-blue-turn", name: "Deep Blue Turn", provider: "TBT Originals", categories: ["slots", "new"], colors: [D, W, G], symbols: ["Anchor", "Fish", "Diamond", "Star", "Sparkle", "Coins"] },
-  { slug: "rocket-turn", name: "Rocket Turn", provider: "TBT Originals", categories: ["slots"], colors: [K, W, G], symbols: ["Rocket", "Planet", "Star", "Lightning", "Sparkle", "Coins"] },
-  { slug: "lucky-dice", name: "Lucky Dice", provider: "TBT Originals", categories: ["classic"], colors: [W, K7, G], symbols: ["DiceFive", "Clover", "Star", "Bell", "Cherries", "Coins"] },
-  { slug: "spade-royale", name: "Spade Royale", provider: "TBT Originals", categories: ["classic", "jackpot"], colors: [K, W, G], symbols: ["Crown", "Spade", "Heart", "Diamond", "Club", "Coins"] },
-  { slug: "coin-cascade", name: "Coin Cascade", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: [D, K, G], symbols: ["Coins", "CurrencyNgn", "Crown", "Diamond", "Bell", "Star"] },
-  { slug: "night-market", name: "Night Market", provider: "TBT Originals", categories: ["slots", "new"], colors: [K7, W, G], symbols: ["Storefront", "Moon", "Lightbulb", "Gift", "Orange", "Coins"] },
-  { slug: "afrobeat-spins", name: "Afrobeat Spins", provider: "TBT Originals", categories: ["slots", "new"], colors: [C, K, "#ffffff"], symbols: ["MusicNotes", "Star", "Heart", "Sparkle", "Bell", "Coins"] },
-  { slug: "butterfly-garden", name: "Butterfly Garden", provider: "TBT Originals", categories: ["slots"], colors: [G, C, W], symbols: ["Butterfly", "FlowerLotus", "Bird", "Sun", "Clover", "Coins"] },
-  { slug: "clover-jackpot", name: "Clover Jackpot", provider: "TBT Originals", categories: ["jackpot", "classic"], colors: [W, C, G], symbols: ["Clover", "Trophy", "Crown", "Bell", "Cherries", "Coins"] },
-  { slug: "twin-turns", name: "Twin Turns", provider: "TBT Originals", categories: ["classic"], colors: [D, W, "#ffffff"], symbols: ["Medal", "Star", "Bell", "Cherries", "Orange", "Coins"] },
-  { slug: "moonlight-turn", name: "Moonlight Turn", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: [K, D, G], symbols: ["Moon", "Star", "Sparkle", "Diamond", "Bell", "Coins"] },
-  { slug: "card-turn", name: "Card Turn", provider: "TBT Originals", categories: ["classic"], colors: [W, K, C], symbols: ["Cards", "Spade", "Heart", "Club", "Diamond", "Coins"] },
+  { slug: "clover-turn", name: "Clover Turn", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: ["#059669", "#022c22", "#9fdbc7"], symbols: ["Clover", "Crown", "Diamond", "Bell", "Cherries", "Coins"] },
+  { slug: "naira-nights", name: "Naira Nights", provider: "TBT Originals", categories: ["slots", "new"], colors: ["#2a2152", "#0f0b24", "#ffc83d"], symbols: ["CurrencyNgn", "Moon", "Star", "Diamond", "Bell", "Coins"] },
+  { slug: "lucky-stallion", name: "Lucky Stallion", provider: "TBT Originals", categories: ["slots"], colors: ["#d97706", "#451a03", "#ffffff"], symbols: ["Horse", "Trophy", "Medal", "Crown", "Clover", "Coins"] },
+  { slug: "lagos-lights", name: "Lagos Lights", provider: "TBT Originals", categories: ["slots", "new"], colors: ["#c026d3", "#3b0764", "#ffc83d"], symbols: ["Lightbulb", "Star", "MusicNotes", "Diamond", "Bell", "Cherries"] },
+  { slug: "diamond-drift", name: "Diamond Drift", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: ["#0891b2", "#083344", "#5eead4"], symbols: ["Diamond", "Crown", "Sparkle", "Star", "Bell", "Coins"] },
+  { slug: "seven-streak", name: "Seven Streak", provider: "TBT Originals", categories: ["classic"], colors: ["#ef4444", "#450a0a", "#ffc83d"], symbols: ["Star", "Bell", "Cherries", "Orange", "Clover", "Coins"] },
+  { slug: "emerald-rush", name: "Emerald Rush", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: ["#059669", "#022c22", "#9fdbc7"], symbols: ["Diamond", "Clover", "Crown", "Sparkle", "Bell", "Coins"] },
+  { slug: "turn-wheel", name: "Turn Wheel", provider: "TBT Originals", categories: ["classic", "jackpot"], colors: ["#7c3aed", "#2e1065", "#ffc83d"], symbols: ["Sun", "Star", "Clover", "Bell", "Cherries", "Coins"] },
+  { slug: "bell-rally", name: "Bell Rally", provider: "TBT Originals", categories: ["classic"], colors: ["#ea580c", "#7c2d12", "#ffe08a"], symbols: ["Bell", "Star", "Cherries", "Orange", "Clover", "Coins"] },
+  { slug: "star-turn", name: "Star Turn", provider: "TBT Originals", categories: ["slots"], colors: ["#4f46e5", "#1e1b4b", "#b794ff"], symbols: ["Star", "Planet", "Rocket", "Sparkle", "Moon", "Coins"] },
+  { slug: "fire-turn", name: "Fire Turn", provider: "TBT Originals", categories: ["slots", "new"], colors: ["#ea580c", "#7c2d12", "#ffe08a"], symbols: ["Fire", "Lightning", "Star", "Crown", "Bell", "Coins"] },
+  { slug: "storm-turn", name: "Storm Turn", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: ["#2563eb", "#172554", "#4cc3ff"], symbols: ["Lightning", "Moon", "Star", "Diamond", "Bell", "Coins"] },
+  { slug: "palm-paradise", name: "Palm Paradise", provider: "TBT Originals", categories: ["slots"], colors: ["#0891b2", "#083344", "#5eead4"], symbols: ["TreePalm", "Sun", "Fish", "FlowerLotus", "Orange", "Coins"] },
+  { slug: "deep-blue-turn", name: "Deep Blue Turn", provider: "TBT Originals", categories: ["slots", "new"], colors: ["#2563eb", "#172554", "#4cc3ff"], symbols: ["Anchor", "Fish", "Diamond", "Star", "Sparkle", "Coins"] },
+  { slug: "rocket-turn", name: "Rocket Turn", provider: "TBT Originals", categories: ["slots"], colors: ["#4f46e5", "#1e1b4b", "#b794ff"], symbols: ["Rocket", "Planet", "Star", "Lightning", "Sparkle", "Coins"] },
+  { slug: "lucky-dice", name: "Lucky Dice", provider: "TBT Originals", categories: ["classic"], colors: ["#db2777", "#500724", "#ffc83d"], symbols: ["DiceFive", "Clover", "Star", "Bell", "Cherries", "Coins"] },
+  { slug: "spade-royale", name: "Spade Royale", provider: "TBT Originals", categories: ["classic", "jackpot"], colors: ["#2a2152", "#0f0b24", "#ffc83d"], symbols: ["Crown", "Spade", "Heart", "Diamond", "Club", "Coins"] },
+  { slug: "coin-cascade", name: "Coin Cascade", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: ["#d97706", "#451a03", "#ffffff"], symbols: ["Coins", "CurrencyNgn", "Crown", "Diamond", "Bell", "Star"] },
+  { slug: "night-market", name: "Night Market", provider: "TBT Originals", categories: ["slots", "new"], colors: ["#c026d3", "#3b0764", "#ffc83d"], symbols: ["Storefront", "Moon", "Lightbulb", "Gift", "Orange", "Coins"] },
+  { slug: "afrobeat-spins", name: "Afrobeat Spins", provider: "TBT Originals", categories: ["slots", "new"], colors: ["#db2777", "#500724", "#ffc83d"], symbols: ["MusicNotes", "Star", "Heart", "Sparkle", "Bell", "Coins"] },
+  { slug: "butterfly-garden", name: "Butterfly Garden", provider: "TBT Originals", categories: ["slots"], colors: ["#7c3aed", "#2e1065", "#ffc83d"], symbols: ["Butterfly", "FlowerLotus", "Bird", "Sun", "Clover", "Coins"] },
+  { slug: "clover-jackpot", name: "Clover Jackpot", provider: "TBT Originals", categories: ["jackpot", "classic"], colors: ["#059669", "#022c22", "#9fdbc7"], symbols: ["Clover", "Trophy", "Crown", "Bell", "Cherries", "Coins"] },
+  { slug: "twin-turns", name: "Twin Turns", provider: "TBT Originals", categories: ["classic"], colors: ["#ef4444", "#450a0a", "#ffc83d"], symbols: ["Medal", "Star", "Bell", "Cherries", "Orange", "Coins"] },
+  { slug: "moonlight-turn", name: "Moonlight Turn", provider: "TBT Originals", categories: ["slots", "jackpot"], colors: ["#4f46e5", "#1e1b4b", "#b794ff"], symbols: ["Moon", "Star", "Sparkle", "Diamond", "Bell", "Coins"] },
+  { slug: "card-turn", name: "Card Turn", provider: "TBT Originals", categories: ["classic"], colors: ["#2563eb", "#172554", "#4cc3ff"], symbols: ["Cards", "Spade", "Heart", "Club", "Diamond", "Coins"] },
 ];
 
 export const CASINO_TABS: Array<{ id: CasinoCategory | "all"; label: string }> = [

@@ -48,6 +48,7 @@ export function Receipt({
   footer = "NA YOUR TURN",
   className = "",
   tilt,
+  code,
 }: {
   drawLabel: string;
   ticketId: string;
@@ -55,6 +56,8 @@ export function Receipt({
   footer?: string;
   className?: string;
   tilt?: boolean;
+  /** Replaces the decorative barcode, e.g. with a scannable QR code. */
+  code?: ReactNode;
 }) {
   return (
     <div className={`receipt-edge bg-white px-5 py-6 font-mono text-[13px] leading-relaxed text-ink-900 shadow-lift ${tilt ? "-rotate-3" : ""} ${className}`}>
@@ -70,7 +73,8 @@ export function Receipt({
       <ReceiptDivider />
       <p className="text-center font-display text-xl font-bold tracking-wide">{footer}</p>
       <div className="mt-2 flex items-center justify-center gap-3">
-        <Barcode value={`${drawLabel}-${ticketId}`} className="h-8 w-40 text-ink-900" />
+        <Barcode value={`${drawLabel}-${ticketId}`} className={`h-8 text-ink-900 ${code ? "w-28" : "w-40"}`} />
+        {code}
       </div>
     </div>
   );

@@ -1,21 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowLeft, Info, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
 import { useDemo } from "@/lib/demo/store";
 import { ApiError, buyTicket } from "@/lib/demo/api";
 import type { Ticket } from "@/lib/demo/types";
 import { useNow } from "@/lib/hooks";
-import { drawId, drawTime, getGame, headlinePrize, openDrawNo, pickInstruction, quickPick, type Game, type Line } from "@/lib/games";
-import { fmtDateTime, fmtPhone, naira, pad } from "@/lib/format";
+import { drawId, drawTime, gameVars, getGame, headlinePrize, openDrawNo, pickInstruction, quickPick, type Game, type Line } from "@/lib/games";
+import { fmtDateTime, fmtPhone, fmtTime, naira, pad } from "@/lib/format";
 import { useUi } from "@/components/providers/Providers";
 import { BallRow } from "@/components/ui/Ball";
 import { InlineCountdown } from "@/components/ui/Countdown";
 import { Modal } from "@/components/ui/Modal";
-import { Receipt, ReceiptRow } from "@/components/ui/Receipt";
 import { GameLogo } from "./GameLogo";
 import { RulesPanel } from "./RulesPanel";
+import { TicketReceipt } from "./TicketReceipt";
 
 const MAX_LINES = 10;
 
@@ -111,7 +111,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
       setReceipt(t);
       setSlip([]);
       clear();
-      toast({ tone: "success", title: "Ticket bought", body: `Ticket #${t.id} is in draw ${drawId(game, t.drawNo)}.` });
+      toast({ tone: "success", title: "Ticket saved", body: `Draw ${drawId(game, t.drawNo)} at ${fmtTime(drawTime(game, t.drawNo))} WAT. Verify with ticket ID ${t.id}.` });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "We couldn't place your ticket. Please try again.");
     } finally {
@@ -121,26 +121,26 @@ export function TicketBuilder({ slug }: { slug: string }) {
 
   const cell = (on: boolean, round = false) =>
     `grid aspect-square min-h-10 place-items-center ${round ? "rounded-full" : "rounded-md"} border font-mono text-[15px] tabular-nums transition-colors ${
-      on ? "border-green-deep bg-green-deep font-semibold text-white" : "border-ink-300 bg-white text-ink-600 hover:border-green-deep hover:text-ink-900"
+      on ? "border-(--game) bg-(--game) font-semibold text-white" : "border-ink-300 bg-white text-ink-600 hover:border-(--game) hover:text-ink-900"
     }`;
 
   return (
-    <>
+    <div style={gameVars(game) as CSSProperties}>
       {/* Game bar */}
-      <div className="bg-willow text-white">
+      <div className="bg-night text-white">
         <div className="container-tbt flex h-16 items-center justify-between gap-3">
-          <Link href="/lottery" className="grid size-11 place-items-center rounded-full text-green-wash hover:bg-white/10" aria-label="Back to lottery games">
+          <Link href="/lottery" className="grid size-11 place-items-center rounded-full text-sun hover:bg-white/10" aria-label="Back to lottery games">
             <ArrowLeft weight="bold" className="size-6" aria-hidden />
           </Link>
           <GameLogo game={game} tone="dark" className="h-12 w-auto" />
           <div className="min-w-24 text-right text-sm leading-tight">
             {ready && user ? (
               <>
-                <p className="font-mono">{fmtPhone(user.phone).replace("+234 ", "0")}</p>
+                <p className="hidden font-mono sm:block">{fmtPhone(user.phone).replace("+234 ", "0")}</p>
                 <p className="font-mono font-semibold">{naira(user.cash)}</p>
               </>
             ) : ready ? (
-              <button type="button" onClick={() => openAuth("login")} className="rounded-full bg-green-wash px-4 py-1.5 font-bold text-willow">
+              <button type="button" onClick={() => openAuth("login")} className="rounded-full bg-sun px-4 py-1.5 font-bold text-night">
                 Login
               </button>
             ) : null}
@@ -149,14 +149,14 @@ export function TicketBuilder({ slug }: { slug: string }) {
       </div>
 
       {/* Draw strip */}
-      <div className="bg-green-deep text-white">
+      <div className="bg-game text-white">
         <div className="container-tbt flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5 text-sm">
           <span className="inline-flex items-center gap-3 rounded-md bg-white/12 py-1 pl-3 pr-1">
             <span className="leading-tight">
               <span className="block font-semibold">Played Ticket</span>
               <span className="block text-[11px] uppercase text-white/80">For this draw</span>
             </span>
-            <span className="grid min-w-8 place-items-center rounded bg-white px-2 py-1 font-mono font-bold text-willow">{played}</span>
+            <span className="grid min-w-8 place-items-center rounded bg-white px-2 py-1 font-mono font-bold text-night">{played}</span>
           </span>
           <span>
             Draw <strong className="font-mono">{n == null ? "…" : drawId(game, n)}</strong> · {n == null ? "" : fmtDateTime(drawTime(game, n))}
@@ -191,7 +191,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
             </fieldset>
             {game.bonus && (
               <>
-                <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-green-deep text-white" aria-hidden>
+                <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-(--game) text-white" aria-hidden>
                   <Plus weight="bold" className="size-4" />
                 </span>
                 <fieldset className="w-full max-w-[16rem]">
@@ -231,7 +231,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
                 type="button"
                 onClick={clear}
                 aria-pressed={pickType === "manual"}
-                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${pickType === "manual" ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
+                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${pickType === "manual" ? "border-(--game) bg-(--game) text-white" : "border-(--game) text-(--game) hover:bg-sun/40"}`}
               >
                 Manual
               </button>
@@ -239,7 +239,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => doQuickPick()}
                 aria-pressed={pickType === "qp"}
-                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${pickType === "qp" ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
+                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${pickType === "qp" ? "border-(--game) bg-(--game) text-white" : "border-(--game) text-(--game) hover:bg-sun/40"}`}
               >
                 QP
               </button>
@@ -281,7 +281,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
                       setUsingCustom(false);
                     }}
                     aria-pressed={on}
-                    className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${on ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
+                    className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${on ? "border-(--game) bg-(--game) text-white" : "border-(--game) text-(--game) hover:bg-sun/40"}`}
                   >
                     {naira(s)}
                   </button>
@@ -291,7 +291,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => setUsingCustom(true)}
                 aria-pressed={usingCustom}
-                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${usingCustom ? "border-green-deep bg-green-deep text-white" : "border-green-deep text-green-deep hover:bg-green-wash/40"}`}
+                className={`min-h-10 w-24 rounded-md border-2 font-semibold transition-colors ${usingCustom ? "border-(--game) bg-(--game) text-white" : "border-(--game) text-(--game) hover:bg-sun/40"}`}
               >
                 Other
               </button>
@@ -308,7 +308,7 @@ export function TicketBuilder({ slug }: { slug: string }) {
                     inputMode="numeric"
                     value={custom}
                     onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))}
-                    className="min-h-11 w-full rounded-md border-2 border-ink-300 pl-8 pr-3 font-mono focus:border-green-deep focus:outline-none"
+                    className="min-h-11 w-full rounded-md border-2 border-ink-300 pl-8 pr-3 font-mono focus:border-(--game) focus:outline-none"
                     aria-invalid={custom !== "" && !stakeValid}
                     autoFocus
                   />
@@ -318,8 +318,8 @@ export function TicketBuilder({ slug }: { slug: string }) {
           </div>
 
           <div className="mt-6 flex justify-center">
-            <button type="button" onClick={() => setRulesOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-green-core/50 bg-green-wash/40 px-4 text-[15px] text-ink-900 hover:bg-green-wash/70">
-              <Info weight="fill" className="size-5 text-green-deep" aria-hidden /> Rules To Play <strong>{game.name}</strong>
+            <button type="button" onClick={() => setRulesOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-ink-300 bg-white px-4 text-[15px] text-ink-900 hover:bg-sun/70">
+              <Info weight="fill" className="size-5 text-(--game)" aria-hidden /> Rules, prizes &amp; odds: <strong>{game.name}</strong>
             </button>
           </div>
 
@@ -356,22 +356,22 @@ export function TicketBuilder({ slug }: { slug: string }) {
       </section>
 
       {/* Bottom bar: ADD BET | ₦ BUY */}
-      <div className="sticky bottom-0 z-30 bg-willow/95 py-2 backdrop-blur">
+      <div className="sticky bottom-0 z-30 bg-night/95 py-2 backdrop-blur">
         <div className="mx-auto flex max-w-md overflow-hidden rounded-md shadow-lift">
           <button
             type="button"
             onClick={addBet}
-            className="flex min-h-12 flex-1 items-center justify-center gap-2 bg-green-deep font-semibold uppercase tracking-wide text-white hover:bg-[#00694a]"
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 bg-(--game) font-semibold uppercase tracking-wide text-white hover:brightness-110"
           >
             Add Bet
-            <span className="grid size-6 place-items-center rounded-full bg-green-wash text-xs font-bold text-willow">{slip.length}</span>
+            <span className="grid size-6 place-items-center rounded-full bg-white text-xs font-bold text-night">{slip.length}</span>
           </button>
-          <span className="w-px bg-willow" aria-hidden />
+          <span className="w-px bg-night" aria-hidden />
           <button
             type="button"
             onClick={buy}
             disabled={busy}
-            className="flex min-h-12 flex-1 items-center justify-center gap-2 bg-green-deep font-semibold text-white hover:bg-[#00694a] disabled:opacity-60"
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 bg-sun font-semibold text-night hover:bg-white disabled:opacity-60"
           >
             <span className="font-mono text-lg">{naira(buyTotal, { kobo: true })}</span>
             <span className="uppercase tracking-wide">{busy ? "Buying…" : ready && !user ? "Login" : "Buy"}</span>
@@ -385,29 +385,17 @@ export function TicketBuilder({ slug }: { slug: string }) {
         </div>
       </Modal>
 
-      <Modal open={receipt != null} onClose={() => setReceipt(null)} title="Your ticket is in" size="sm">
+      <Modal open={receipt != null} onClose={() => setReceipt(null)} title="Ticket saved" size="sm">
         {receipt && (
-          <div className="mt-4">
-            <p className="text-ink-700">Good luck. Your receipt is saved in My Tickets.</p>
-            <div className="mx-auto mt-5 max-w-xs">
-              <Receipt drawLabel={drawId(game, receipt.drawNo)} ticketId={receipt.id}>
-                <ReceiptRow label="GAME" value={game.name.toUpperCase()} />
-                <ReceiptRow label="DRAW" value={fmtDateTime(drawTime(game, receipt.drawNo)).replace(" WAT", "")} />
-                {receipt.lines.map((l, i) => (
-                  <div key={i} className="mt-1">
-                    <p className="text-ink-600">LINE {i + 1}</p>
-                    <p className="font-semibold">
-                      {l.numbers.map((x) => pad(x)).join(" ")}
-                      {l.bonus != null ? ` + ${pad(l.bonus)}` : ""}
-                      <span className="float-right">{naira(l.stake)}</span>
-                    </p>
-                  </div>
-                ))}
-                <ReceiptRow label="TOTAL" value={naira(receipt.total)} />
-              </Receipt>
+          <div className="mt-2">
+            <p className="text-ink-700">
+              Next draw: <strong>{fmtTime(drawTime(game, receipt.drawNo))} WAT</strong>. Verify with ticket ID <strong className="font-mono">{receipt.id}</strong>.
+            </p>
+            <div className="mt-5">
+              <TicketReceipt t={receipt} />
             </div>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              <button type="button" onClick={() => setReceipt(null)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-green-deep px-5 font-semibold text-white hover:bg-willow">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <button type="button" onClick={() => setReceipt(null)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-sun px-5 font-semibold text-night hover:bg-white">
                 Play again
               </button>
               <Link href="/account/tickets" className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink-900 px-5 font-semibold hover:bg-ink-900 hover:text-white">
@@ -417,6 +405,6 @@ export function TicketBuilder({ slug }: { slug: string }) {
           </div>
         )}
       </Modal>
-    </>
+    </div>
   );
 }

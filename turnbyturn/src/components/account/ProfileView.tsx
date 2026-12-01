@@ -50,7 +50,7 @@ export function ProfileView() {
       <AccountHeader title="My profile" sub={`Member since ${fmtDate(user.createdAt)}`} />
       <div className="space-y-6">
         <Card className="flex flex-wrap items-center gap-5">
-          <span className="grid size-20 place-items-center rounded-full bg-willow font-display text-3xl font-bold text-white">{initials(user.firstName, user.lastName)}</span>
+          <span className="grid size-20 place-items-center rounded-full bg-night font-display text-3xl font-bold text-white">{initials(user.firstName, user.lastName)}</span>
           <div>
             <p className="font-display text-2xl font-bold">
               {user.firstName} {user.lastName}
@@ -118,7 +118,7 @@ export function ProfileView() {
                   <dd className="flex items-center gap-2 font-medium">
                     {value}
                     {verified && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-green-wash/60 px-2 py-0.5 text-xs font-bold text-willow">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sun/60 px-2 py-0.5 text-xs font-bold text-night">
                         <SealCheck weight="fill" className="size-3.5" aria-hidden /> Verified
                       </span>
                     )}

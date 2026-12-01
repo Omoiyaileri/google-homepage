@@ -1,5 +1,5 @@
 import { BannerCarousel } from "@/components/home/BannerCarousel";
-import { FeaturedDrawCard, LiveDrawPanel, NpflBanner, PlayAnywhere, ResultCard, SectionTitle, TrustBlock } from "@/components/home/HomeBlocks";
+import { FeaturedDrawCard, LiveDrawPanel, NpflBanner, PlayAnywhere, ProofBlock, ResultCard, SectionTitle } from "@/components/home/HomeBlocks";
 import { CasinoTile } from "@/components/casino/CasinoLobby";
 import { JackpotReel } from "@/components/casino/JackpotReel";
 import { CASINO_GAMES } from "@/lib/casino";
@@ -56,7 +56,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <TrustBlock />
+      <ProofBlock />
     </>
   );
 }

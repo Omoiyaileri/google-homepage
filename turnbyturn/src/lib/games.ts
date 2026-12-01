@@ -7,7 +7,30 @@ import { drawUnique, randInt, seededRng } from "./rng";
  */
 
 export type GameKind = "lotto" | "nap" | "keno";
-export type GameTheme = "willow" | "deep" | "ink" | "core";
+export type GameTheme = "violet" | "ocean" | "berry" | "sunset" | "green" | "magenta" | "indigo" | "cyan" | "amber" | "coral";
+
+/**
+ * Game colours. `from` is the solid colour (white text ≥ 4.5:1), `to` the dark end of the
+ * gradient, `glow` a decorative light accent. Only "green" uses TBT brand green.
+ */
+export const PALETTES: Record<GameTheme, { from: string; to: string; glow: string }> = {
+  violet: { from: "#6d28d9", to: "#2e1065", glow: "#b794ff" },
+  ocean: { from: "#1d4ed8", to: "#172554", glow: "#4cc3ff" },
+  berry: { from: "#be185d", to: "#500724", glow: "#ff6fae" },
+  sunset: { from: "#c2410c", to: "#7c2d12", glow: "#ffc83d" },
+  green: { from: "#047857", to: "#022c22", glow: "#9fdbc7" },
+  magenta: { from: "#a21caf", to: "#3b0764", glow: "#ff6fae" },
+  indigo: { from: "#4338ca", to: "#1e1b4b", glow: "#4cc3ff" },
+  cyan: { from: "#0e7490", to: "#083344", glow: "#5eead4" },
+  amber: { from: "#b45309", to: "#451a03", glow: "#ffc83d" },
+  coral: { from: "#dc2626", to: "#450a0a", glow: "#ff9a3d" },
+};
+
+/** Inline CSS variables for `.bg-game` and game-coloured controls. */
+export function gameVars(game: { theme: GameTheme }): Record<string, string> {
+  const p = PALETTES[game.theme];
+  return { "--g-from": p.from, "--g-to": p.to, "--g-glow": p.glow, "--game": p.from };
+}
 
 export type Schedule =
   | { kind: "weekly"; /** minutes from Monday 00:00 WAT */ slots: number[]; label: string }
@@ -72,7 +95,7 @@ export const GAMES: Game[] = [
     stakes: [100, 200, 500, 1000, 2000],
     minStake: 100,
     maxStake: 20000,
-    theme: "willow",
+    theme: "violet",
     lottoTiers: { "5+": "J", "5": 10000, "4+": 1000, "4": 150, "3+": 50, "3": 10, "2+": 4, "2": 1 },
     jackpot: { base: 50_000_000, step: 3_500_000, cycle: 10, fullStake: 1000 },
     rules: [
@@ -99,7 +122,7 @@ export const GAMES: Game[] = [
     stakes: [50, 100, 200, 500, 1000],
     minStake: 50,
     maxStake: 20000,
-    theme: "deep",
+    theme: "ocean",
     lottoTiers: { "5": 25000, "4": 250, "3": 15, "2": 1 },
     rules: [
       "Pick 5 different numbers from 1 to 36.",
@@ -124,7 +147,7 @@ export const GAMES: Game[] = [
     stakes: [50, 100, 200, 500, 1000],
     minStake: 50,
     maxStake: 20000,
-    theme: "ink",
+    theme: "berry",
     napTable: { 2: 240, 3: 2100, 4: 6000, 5: 44000 },
     rules: [
       "Pick 2, 3, 4 or 5 different numbers from 1 to 90.",
@@ -149,7 +172,7 @@ export const GAMES: Game[] = [
     stakes: [50, 100, 200, 500],
     minStake: 50,
     maxStake: 5000,
-    theme: "core",
+    theme: "sunset",
     kenoTable: {
       1: { 1: 3 },
       2: { 2: 12 },
@@ -186,7 +209,7 @@ export const GAMES: Game[] = [
     stakes: [100, 200, 500, 1000, 2000],
     minStake: 100,
     maxStake: 20000,
-    theme: "deep",
+    theme: "green",
     lottoTiers: { "6+": "J", "6": 20000, "5+": 2000, "5": 300, "4+": 60, "4": 15, "3+": 5, "3": 2 },
     jackpot: { base: 25_000_000, step: 1_500_000, cycle: 8, fullStake: 1000 },
     rules: [
@@ -212,7 +235,7 @@ export const GAMES: Game[] = [
     stakes: [200, 500, 1000, 2000, 5000],
     minStake: 200,
     maxStake: 20000,
-    theme: "ink",
+    theme: "magenta",
     lottoTiers: { "6": "J", "5": 5000, "4": 200, "3": 10 },
     jackpot: { base: 120_000_000, step: 8_000_000, cycle: 12, fullStake: 1000 },
     rules: [
@@ -238,7 +261,7 @@ export const GAMES: Game[] = [
     stakes: [50, 100, 200, 500, 1000],
     minStake: 50,
     maxStake: 20000,
-    theme: "willow",
+    theme: "indigo",
     lottoTiers: { "5": 30000, "4": 300, "3": 15, "2": 1 },
     rules: [
       "Pick 5 different numbers from 1 to 39.",
@@ -263,7 +286,7 @@ export const GAMES: Game[] = [
     stakes: [50, 100, 200, 500],
     minStake: 50,
     maxStake: 5000,
-    theme: "core",
+    theme: "cyan",
     kenoTable: {
       1: { 1: 4 },
       2: { 2: 15 },
@@ -297,7 +320,7 @@ export const GAMES: Game[] = [
     stakes: [50, 100, 200, 500, 1000],
     minStake: 50,
     maxStake: 20000,
-    theme: "deep",
+    theme: "amber",
     napTable: { 2: 240, 3: 2100, 4: 6000, 5: 44000 },
     rules: [
       "Pick 2, 3, 4 or 5 different numbers from 1 to 90.",
@@ -322,7 +345,7 @@ export const GAMES: Game[] = [
     stakes: [100, 200, 500, 1000, 2000],
     minStake: 100,
     maxStake: 20000,
-    theme: "willow",
+    theme: "coral",
     lottoTiers: { "5": 50000, "4": 400, "3": 20, "2": 1 },
     rules: [
       "Pick 5 different numbers from 1 to 49.",
@@ -489,23 +512,68 @@ export function evaluateLine(game: Game, line: Line, result: DrawResult, n: numb
   return { hits, bonusHit, multiplier, jackpot, payout };
 }
 
-/** Rows for the prize table on the rules panel. */
-export function prizeRows(game: Game): Array<{ match: string; prize: string }> {
+/* ------------------------------------------------------------------ */
+/* Odds                                                                 */
+/* ------------------------------------------------------------------ */
+
+function choose(n: number, k: number): number {
+  if (k < 0 || k > n) return 0;
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return r;
+}
+
+/** Probability that a line wins this tier. */
+function tierProbability(game: Game, key: string, spots?: number): number {
+  if (game.kind === "lotto") {
+    const plus = key.endsWith("+");
+    const m = parseInt(key, 10);
+    const k = game.drawn;
+    const pMain = (choose(k, m) * choose(game.pool - k, k - m)) / choose(game.pool, k);
+    if (!game.bonus) return pMain;
+    return plus ? pMain / game.bonus.pool : (pMain * (game.bonus.pool - 1)) / game.bonus.pool;
+  }
+  if (game.kind === "nap") {
+    const p = parseInt(key, 10);
+    return choose(game.pool - p, game.drawn - p) / choose(game.pool, game.drawn);
+  }
+  const s = spots ?? 1;
+  const h = parseInt(key, 10);
+  return (choose(game.drawn, h) * choose(game.pool - game.drawn, s - h)) / choose(game.pool, s);
+}
+
+export function fmtOdds(p: number): string {
+  if (p <= 0) return "—";
+  const oneIn = 1 / p;
+  return oneIn < 10 ? `1 in ${oneIn.toFixed(1)}` : `1 in ${Math.round(oneIn).toLocaleString("en-NG")}`;
+}
+
+/** Odds of this line's top prize (jackpot, all numbers, or all spots). */
+export function topPrizeOdds(game: Game, picks: number): string {
+  if (game.kind === "lotto") return fmtOdds(tierProbability(game, `${game.drawn}${game.bonus ? "+" : ""}`));
+  if (game.kind === "nap") return fmtOdds(tierProbability(game, `${picks}`));
+  return fmtOdds(tierProbability(game, `${picks}`, picks));
+}
+
+/** Rows for the prize table on the rules panel, with odds per line. */
+export function prizeRows(game: Game): Array<{ match: string; prize: string; odds: string }> {
   const x = (m: number) => `${m.toLocaleString("en-NG")}× stake`;
   if (game.kind === "lotto") {
     return Object.entries(game.lottoTiers ?? {}).map(([k, v]) => ({
       match: k.endsWith("+") ? `${k.slice(0, -1)} + ${game.bonus?.name ?? "bonus"}` : `${k} numbers`,
       prize: v === "J" ? "Jackpot" : x(v),
+      odds: fmtOdds(tierProbability(game, k)),
     }));
   }
   if (game.kind === "nap") {
-    return Object.entries(game.napTable ?? {}).map(([k, v]) => ({ match: `Pick ${k}, all ${k} drawn`, prize: x(v) }));
+    return Object.entries(game.napTable ?? {}).map(([k, v]) => ({ match: `Pick ${k}, all ${k} drawn`, prize: x(v), odds: fmtOdds(tierProbability(game, k)) }));
   }
   return Object.entries(game.kenoTable ?? {}).map(([spots, row]) => ({
     match: `${spots} spot${spots === "1" ? "" : "s"}`,
     prize: Object.entries(row)
       .map(([hits, m]) => `${hits} hit${hits === "1" ? "" : "s"}: ${m.toLocaleString("en-NG")}×`)
       .join(" · "),
+    odds: `${spots}/${spots}: ${fmtOdds(tierProbability(game, spots, Number(spots)))}`,
   }));
 }
 

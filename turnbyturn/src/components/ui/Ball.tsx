@@ -7,11 +7,11 @@ const tones: Record<BallTone, string> = {
   // Ink 900 on white with a Green Core ring
   drawn: "bg-white text-ink-900 ring-2 ring-green-core ring-inset",
   // Inked Willow on Green Wash (8.97:1) with a Green Core ring — passes at every size
-  bonus: "bg-green-wash text-willow ring-2 ring-green-core ring-inset font-bold",
+  bonus: "bg-sun text-night ring-2 ring-green-core ring-inset font-bold",
   hit: "bg-green-deep text-white",
   miss: "bg-paper text-ink-600 ring-1 ring-inset ring-ink-300",
   dark: "bg-white/10 text-white ring-1 ring-inset ring-white/30",
-  pick: "bg-willow text-white",
+  pick: "bg-night text-white",
 };
 
 const sizes: Record<BallSize, string> = {

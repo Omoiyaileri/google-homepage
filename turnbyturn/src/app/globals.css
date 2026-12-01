@@ -1,19 +1,41 @@
 @import "tailwindcss";
 
 /*
- * TurnByTurn design tokens — taken from the TBT Brand Guideline v1.0.
- * Colour rules (guideline p.10–11):
- *  - Body text on white/paper: ink-900, ink-700, ink-600 or green-deep only.
- *  - Green Core is never a text colour and never carries body copy.
- *  - On dark fields (green-deep, willow, ink-900) use white or green-wash text.
- *  - Amber and red are status colours only (pending / void), never decoration.
- *  - No gold, metallic or "fantasy" treatments.
+ * TurnByTurn design tokens.
+ * Brand (TBT Brand Guideline v1.0): green-core, green-deep, inks and paper, plus the logo.
+ * Pop palette (added on request): night, sun and the game colours below, so TBT green stays
+ * a balanced share of the screen (logo, proof/trust moments, a couple of games) rather than all of it.
+ * Text rules:
+ *  - Body text on white/paper: ink-900, ink-700, ink-600, green-deep or night.
+ *  - Green Core and Sun are never body-text colours on light backgrounds.
+ *  - On dark fields (night, green-deep, game colours) use white or sun text.
+ *  - Amber and red are status colours only (pending / void).
+ *  - Flat colour only: no gold, metallic or "fantasy" effects.
  */
 @theme {
   --color-green-core: #009966;
   --color-green-deep: #005c3d;
-  --color-willow: #003322;
-  --color-green-wash: #9fdbc7;
+  /* Deep indigo-night for headers, footers and dark panels (white text 17:1). */
+  --color-night: #1a1433;
+  --color-night-2: #2a2152;
+  /* Sun yellow for main calls to action (night text 11:1). */
+  --color-sun: #ffc83d;
+  --color-sun-deep: #c98a00;
+  /* Game / campaign colours (white text ≥ 4.5:1 on each). */
+  --color-violet: #6d28d9;
+  --color-berry: #be185d;
+  --color-sunset: #c2410c;
+  --color-ocean: #1d4ed8;
+  --color-cyan: #0e7490;
+  --color-magenta: #a21caf;
+  --color-indigo: #4338ca;
+  --color-amber: #b45309;
+  --color-coral: #dc2626;
+  /* Light glows, decorative only. */
+  --color-glow-pink: #ff6fae;
+  --color-glow-orange: #ff9a3d;
+  --color-glow-sky: #4cc3ff;
+  --color-glow-lilac: #b794ff;
   --color-ink-900: #212121;
   --color-ink-700: #3d3d3d;
   --color-ink-600: #5c5c5c;
@@ -35,7 +57,7 @@
 
   --radius-card: 1rem;
   --shadow-card: 0 1px 2px rgb(33 33 33 / 0.06), 0 8px 24px -12px rgb(33 33 33 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(33 33 33 / 0.08), 0 16px 40px -16px rgb(0 51 34 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(33 33 33 / 0.08), 0 16px 40px -16px rgb(26 20 51 / 0.4);
 
   --animate-fade-in: fade-in 200ms ease-out;
   --animate-slide-up: slide-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -83,8 +105,8 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--color-green-wash);
-    color: var(--color-willow);
+    background: var(--color-sun);
+    color: var(--color-night);
   }
   button, [role="button"], summary, label[for], select {
     cursor: pointer;
@@ -108,13 +130,44 @@
     .container-tbt { padding-inline: 2.5rem; }
   }
 
-  /* The TBT gradient: a Green Deep field with a soft light arc (guideline p.10). */
+  /* The TBT gradient: a Green Deep field with a soft light arc (guideline p.10). Brand/trust moments only. */
   .bg-tbt-gradient {
-    background-color: var(--color-willow);
+    background-color: #003322;
     background-image:
       radial-gradient(120% 90% at 85% 115%, rgb(159 219 199 / 0.28) 0%, rgb(159 219 199 / 0) 45%),
       radial-gradient(90% 120% at 10% -10%, var(--color-green-deep) 0%, rgb(0 92 61 / 0) 60%),
-      linear-gradient(135deg, var(--color-green-deep) 0%, var(--color-willow) 70%);
+      linear-gradient(135deg, var(--color-green-deep) 0%, #003322 70%);
+  }
+
+  /* Pop gradient: night field with violet, berry and orange glows. Headers of pages, footer. */
+  .bg-pop-gradient {
+    background-color: var(--color-night);
+    background-image:
+      radial-gradient(60% 120% at 0% 0%, rgb(109 40 217 / 0.75) 0%, rgb(109 40 217 / 0) 70%),
+      radial-gradient(50% 110% at 100% 100%, rgb(190 24 93 / 0.7) 0%, rgb(190 24 93 / 0) 70%),
+      radial-gradient(35% 80% at 75% 0%, rgb(255 154 61 / 0.35) 0%, rgb(255 154 61 / 0) 70%);
+  }
+
+  /* Brand + pop: TBT green field with violet and orange glows. Page headers. */
+  .bg-brand-pop {
+    background-color: #003322;
+    background-image:
+      radial-gradient(35% 90% at 92% 110%, rgb(255 154 61 / 0.5) 0%, rgb(255 154 61 / 0) 70%),
+      linear-gradient(105deg, var(--color-green-deep) 0%, #003322 38%, var(--color-night-2) 66%, var(--color-violet) 100%);
+  }
+
+
+  /* A thin multi-colour stripe used above the footer and under the header on mobile. */
+  .pop-stripe {
+    background-image: linear-gradient(90deg, var(--color-violet), var(--color-berry) 25%, var(--color-sunset) 45%, var(--color-sun) 60%, var(--color-green-core) 80%, var(--color-ocean));
+  }
+
+  /* Per-game gradient: set --g-from, --g-to and --g-glow inline. */
+  .bg-game {
+    background-color: var(--g-to);
+    background-image:
+      radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--g-glow) 70%, transparent) 0%, transparent 70%),
+      linear-gradient(135deg, var(--g-from) 0%, var(--g-to) 100%);
   }
 
   .receipt-edge {

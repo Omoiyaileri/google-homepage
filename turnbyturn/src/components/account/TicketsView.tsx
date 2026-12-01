@@ -6,8 +6,8 @@ import { AccountHeader, EmptyState, Pagination, StatusBadge, useAccountUser } fr
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { BallRow } from "@/components/ui/Ball";
 import { Modal } from "@/components/ui/Modal";
-import { Receipt, ReceiptRow } from "@/components/ui/Receipt";
 import { Select } from "@/components/ui/Field";
+import { TicketReceipt } from "@/components/lottery/TicketReceipt";
 import { drawId, drawResult, drawTime, GAMES, getGame } from "@/lib/games";
 import { fmtDateTime, lagosDayStart, naira, pad } from "@/lib/format";
 import type { Ticket } from "@/lib/demo/types";
@@ -87,7 +87,11 @@ export function TicketsView() {
       <Pagination page={current} pages={pages} onPage={setPage} />
 
       <Modal open={open != null} onClose={() => setOpen(null)} title={open ? `Ticket #${open.id}` : "Ticket"} size="sm">
-        {open && <TicketReceipt t={open} />}
+        {open && (
+          <div className="mt-4">
+            <TicketReceipt t={open} />
+          </div>
+        )}
       </Modal>
     </>
   );
@@ -97,8 +101,8 @@ function TicketStub({ t, onOpen }: { t: Ticket; onOpen: () => void }) {
   const game = getGame(t.gameSlug)!;
   const result = t.status !== "pending" ? drawResult(game, t.drawNo) : null;
   return (
-    <li className="flex overflow-hidden rounded-2xl bg-white shadow-card">
-      <div className="flex-1 p-5">
+    <li className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-card sm:flex-row">
+      <div className="min-w-0 flex-1 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="font-display text-lg font-bold">{game.name}</p>
@@ -127,39 +131,17 @@ function TicketStub({ t, onOpen }: { t: Ticket; onOpen: () => void }) {
           </div>
         )}
       </div>
-      <div className="relative flex w-36 shrink-0 flex-col items-center justify-center gap-2 border-l-2 border-dashed border-ink-300 bg-paper p-4 text-center">
-        <span className="absolute -left-2.5 -top-2.5 size-5 rounded-full bg-paper shadow-inner" aria-hidden />
-        <span className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-paper shadow-inner" aria-hidden />
-        <p className="text-xs font-semibold uppercase text-ink-600">{t.status === "won" ? "You won" : "Stake"}</p>
-        <p className={`font-display text-xl font-bold ${t.status === "won" ? "text-green-deep" : ""}`}>{naira(t.status === "won" ? (t.winnings ?? 0) : t.total)}</p>
+      <div className="relative flex shrink-0 items-center justify-between gap-2 border-t-2 border-dashed border-ink-300 bg-paper px-4 py-3 text-center sm:w-36 sm:flex-col sm:justify-center sm:border-l-2 sm:border-t-0 sm:p-4">
+        <span className="absolute -left-2.5 -top-2.5 hidden size-5 rounded-full bg-paper shadow-inner sm:block" aria-hidden />
+        <span className="absolute -bottom-2.5 -left-2.5 hidden size-5 rounded-full bg-paper shadow-inner sm:block" aria-hidden />
+        <div className="text-left sm:text-center">
+          <p className="text-xs font-semibold uppercase text-ink-600">{t.status === "won" ? "Paid to wallet" : "Stake"}</p>
+          <p className={`font-display text-xl font-bold ${t.status === "won" ? "text-green-deep" : ""}`}>{naira(t.status === "won" ? (t.winnings ?? 0) : t.total)}</p>
+        </div>
         <Button variant="ghost" size="sm" onClick={onOpen}>
           <ReceiptIcon weight="fill" className="size-4" aria-hidden /> Receipt
         </Button>
       </div>
     </li>
-  );
-}
-
-function TicketReceipt({ t }: { t: Ticket }) {
-  const game = getGame(t.gameSlug)!;
-  return (
-    <div className="mx-auto mt-5 max-w-xs">
-      <Receipt drawLabel={drawId(game, t.drawNo)} ticketId={t.id} footer={t.status === "won" ? "WINNER" : "NA YOUR TURN"}>
-        <ReceiptRow label="GAME" value={game.name.toUpperCase()} />
-        <ReceiptRow label="PLACED" value={fmtDateTime(t.placedAt).replace(" WAT", "")} />
-        {t.lines.map((l, i) => (
-          <div key={i} className="mt-1">
-            <p className="text-ink-600">LINE {i + 1}</p>
-            <p className="font-semibold">
-              {l.numbers.map((x) => pad(x)).join(" ")}
-              {l.bonus != null ? ` + ${pad(l.bonus)}` : ""}
-              <span className="float-right">{naira(l.stake)}</span>
-            </p>
-          </div>
-        ))}
-        <ReceiptRow label="TOTAL" value={naira(t.total)} />
-        <ReceiptRow label="STATUS" value={t.status === "pending" ? "AWAITING DRAW" : t.status === "won" ? `WON ${naira(t.winnings ?? 0)}` : "NO WIN"} />
-      </Receipt>
-    </div>
   );
 }

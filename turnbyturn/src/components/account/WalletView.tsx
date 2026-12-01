@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Bank, CheckCircle, CreditCard, Hash, Info, ArrowsClockwise } from "@phosphor-icons/react";
 import { AccountHeader, Card, StatusBadge, useAccountUser } from "./AccountShell";
+import { PayoutStageBadge, PayoutTracker } from "./PayoutTracker";
+import { useNow } from "@/lib/hooks";
 import { Button } from "@/components/ui/Button";
 import { Field, FormError, Input, Select } from "@/components/ui/Field";
 import { useUi } from "@/components/providers/Providers";
@@ -31,15 +33,15 @@ export function WalletView() {
       <div className="bg-tbt-gradient relative overflow-hidden rounded-2xl p-6 text-white shadow-card sm:p-8">
         <div className="grid gap-6 sm:grid-cols-3">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-green-wash">Cash balance</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-sun">Cash balance</p>
             <p className="mt-1 font-mono text-3xl font-semibold sm:text-4xl">{naira(user.cash)}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-green-wash">Withdrawable</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-sun">Withdrawable</p>
             <p className="mt-1 font-mono text-2xl font-semibold">{naira(user.withdrawable)}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-green-wash">Bonus (locked)</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-sun">Bonus (locked)</p>
             <p className="mt-1 font-mono text-2xl font-semibold">{naira(user.bonus?.status === "active" ? user.bonus.amount : 0)}</p>
             {user.bonus?.status === "active" && (
               <Link href="/account/bonus" className="text-sm text-white underline underline-offset-2">
@@ -49,6 +51,8 @@ export function WalletView() {
           </div>
         </div>
       </div>
+
+      <PayoutStatus />
 
       <div className="mt-6 rounded-2xl bg-white shadow-card">
         <div role="tablist" aria-label="Wallet actions" className="grid grid-cols-2 border-b border-ink-300/70">
@@ -93,7 +97,7 @@ export function WalletView() {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  {t.status !== "completed" && <StatusBadge status={t.status} />}
+                  {t.type === "withdrawal" ? <PayoutStageBadge tx={t} /> : t.status !== "completed" && <StatusBadge status={t.status} />}
                   <span className={`font-mono font-semibold ${t.dir === "cr" ? "text-green-deep" : ""}`}>
                     {t.dir === "cr" ? "+" : "−"}
                     {naira(t.amount)}
@@ -105,6 +109,28 @@ export function WalletView() {
         )}
       </Card>
     </>
+  );
+}
+
+/** Most recent withdrawals with their Processing → Approved → Paid timeline. */
+function PayoutStatus() {
+  const user = useAccountUser();
+  const now = useNow(10_000);
+  const recent = user.transactions.filter(
+    (t) => t.type === "withdrawal" && (t.status === "pending" || (now != null && (t.completesAt ?? t.at) > now - 86_400_000)),
+  );
+  if (recent.length === 0) return null;
+  return (
+    <section aria-labelledby="payout-status" className="mt-6">
+      <h2 id="payout-status" className="mb-3 text-xl">
+        Payout status
+      </h2>
+      <div className="grid gap-3">
+        {recent.slice(0, 3).map((t) => (
+          <PayoutTracker key={t.id} tx={t} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -147,7 +173,7 @@ function DepositForm() {
         {done.bonus > 0 && <p className="mt-1 text-ink-700">Your {naira(done.bonus)} welcome bonus is active. Play {naira(done.bonus * WELCOME_BONUS.wagerX)} to unlock it.</p>}
         <p className="mt-1 text-ink-700">New balance: <strong className="font-mono">{naira(user.cash)}</strong></p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Link href="/lottery" className="inline-flex min-h-11 items-center rounded-full bg-green-deep px-5 font-semibold text-white hover:bg-willow">
+          <Link href="/lottery" className="inline-flex min-h-11 items-center rounded-full bg-green-deep px-5 font-semibold text-white hover:bg-night">
             Play now
           </Link>
           <Button variant="outline" onClick={() => setDone(null)}>
@@ -161,7 +187,7 @@ function DepositForm() {
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       {firstDeposit && (
-        <p className="flex gap-2 rounded-xl bg-green-wash/40 px-4 py-3 text-sm text-ink-900">
+        <p className="flex gap-2 rounded-xl bg-sun/40 px-4 py-3 text-sm text-ink-900">
           <Info weight="fill" className="mt-0.5 size-4 shrink-0 text-green-deep" aria-hidden />
           First deposit of {naira(WELCOME_BONUS.minDeposit)} or more gets a 100% welcome bonus, up to {naira(WELCOME_BONUS.cap)}.
         </p>
@@ -192,7 +218,7 @@ function DepositForm() {
         <legend className="mb-2 text-sm font-semibold">Payment method</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {METHODS.map(({ id, label, body, Icon }) => (
-            <label key={id} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors ${method === id ? "border-green-deep bg-green-wash/25" : "border-ink-300 hover:border-ink-600"}`}>
+            <label key={id} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors ${method === id ? "border-green-deep bg-sun/25" : "border-ink-300 hover:border-ink-600"}`}>
               <input type="radio" name="method" value={id} checked={method === id} onChange={() => setMethod(id)} className="mt-1 size-4 accent-green-deep" />
               <span>
                 <span className="flex items-center gap-2 font-semibold">
@@ -249,15 +275,12 @@ function WithdrawForm() {
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       {pending.length > 0 && (
-        <div className="space-y-2">
-          {pending.map((t) => (
-            <p key={t.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-pending-bg px-4 py-3 text-sm text-pending">
-              <ArrowsClockwise weight="bold" className="size-4" aria-hidden />
-              <span className="font-semibold">{naira(t.amount)} on its way</span>
-              <span>· {t.note}</span>
-            </p>
-          ))}
-        </div>
+        <p className="flex flex-wrap items-center gap-2 rounded-xl bg-pending-bg px-4 py-3 text-sm text-pending">
+          <ArrowsClockwise weight="bold" className="size-4" aria-hidden />
+          <span className="font-semibold">
+            {pending.length} withdrawal{pending.length > 1 ? "s" : ""} in progress. Track {pending.length > 1 ? "them" : "it"} under Payout status above.
+          </span>
+        </p>
       )}
       <FormError>{errors.form}</FormError>
       <Field label="Amount" error={errors.amount} hint={`You can withdraw ${naira(user.withdrawable)}. Minimum ${naira(WITHDRAW_RANGE.min)}.`}>

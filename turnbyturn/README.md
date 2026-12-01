@@ -68,20 +68,35 @@ The tile then shows the provider artwork, and the game page loads the provider's
 Licensed lottery draw games from a provider can be wired in the same way once their integration
 details (game list, launch links or API) are available.
 
-## Brand
+## Brand and colour
 
-From the TBT Brand Guideline v1.0:
+From the TBT Brand Guideline v1.0, plus a pop palette added on request:
 
-- **Logo:** vector artwork extracted unedited from the guideline PDF, in `public/brand/`. The header and footer use the reversed version on dark fields, dialogs use the primary version on white, and the favicon uses mono white on Green Core.
-- **Colours:** tokens in `src/app/globals.css` follow the guideline's contrast matrix. Body text only uses Ink 900/700/600 or Green Deep. Green Core is never used for text. Amber and red appear only as status colours.
+- **Logo:** vector artwork extracted unedited from the guideline PDF, in `public/brand/`. Phones show the icon mark only in the header.
+- **Colours:** tokens are in `src/app/globals.css`.
+  - TBT green (`green-core`, `green-deep`) is kept for brand and trust moments: page headers (blended into violet), the footer band, the proof section, the account area, the wallet card and some games.
+  - Everything else uses the pop palette: `night` (indigo) for the header and dark panels, `sun` (yellow) for main actions, and violet, berry, sunset, ocean, cyan, magenta, indigo, amber and coral for games. Each game has its own palette in `PALETTES` in `src/lib/games.ts`.
+  - Measured on nine desktop pages, green is 15–28% of the coloured area (22% overall).
 - **Type:** Syne for headlines. **Instrument Sans stands in for Halyard Display** (a licensed Adobe font); swap `--font-sans` in `globals.css` once the licence is in place.
 - **Patterns and motif:** dot-clover and inclined-ring patterns are in `src/components/brand/Patterns.tsx`. The receipt motif (“DRAW ID … VERIFIED”) is in `src/components/ui/Receipt.tsx`.
 - **Imagery:** backgrounds, receipt, kiosk and poster photos in `public/brand/img/` are cropped from the guideline PDF's own artwork.
+
+## Positioning: proof over persuasion
+
+Following the TurnByTurn positioning deck ("Trust is the product. Hope is the reason." / "We Rise."):
+
+- **Receipts:** every ticket shows a receipt ID, placed and draw timestamps, a draw ID, odds per line, payout status and a QR code. Players can share the receipt link on WhatsApp.
+- **Verify** (`/verify`): look up any ticket ID or draw ID in the public archive.
+- **Payout tracker:** withdrawals show Processing → Approved → Paid with timestamps and the time limit for payment.
+- **Odds:** every prize table shows exact odds per line (calculated in `src/lib/games.ts`).
+- **Where it went** (`/impact`): a monthly impact summary. It currently shows *sample* figures, clearly labelled as such.
+- **Wording:** plain, calm UI copy ("Ticket saved. Next draw: 21:00. Verify with ticket ID…"). There's no "sure win" or hype, and responsible-play notes don't shame.
 
 ## Still needed before launch
 
 - Real platform/API integration, payments, KYC and OTP SMS.
 - Final game rules, prize tables and schedules.
+- Audited monthly impact figures for `/impact`.
 - Legal text reviewed by counsel. Bracketed placeholders (operator name, regulator, licence number, helplines) need filling in.
 - Support phone/live chat details and social media links.
 - Halyard Display web-font licence.

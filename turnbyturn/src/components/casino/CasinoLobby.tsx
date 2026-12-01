@@ -37,10 +37,10 @@ export function CasinoLobby() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`relative min-h-14 flex-1 shrink-0 px-5 text-[15px] font-semibold uppercase tracking-wide transition-colors ${active ? "text-green-deep" : "text-ink-600 hover:text-ink-900"}`}
+                className={`relative min-h-14 flex-1 shrink-0 px-5 text-[15px] font-semibold uppercase tracking-wide transition-colors ${active ? "text-night" : "text-ink-600 hover:text-ink-900"}`}
               >
                 {t.label}
-                <span className={`absolute inset-x-0 bottom-0 h-[3px] bg-green-deep ${active ? "" : "hidden"}`} aria-hidden />
+                <span className={`absolute inset-x-0 bottom-0 h-[3px] bg-berry ${active ? "" : "hidden"}`} aria-hidden />
               </button>
             );
           })}

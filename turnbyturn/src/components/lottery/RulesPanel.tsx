@@ -30,7 +30,7 @@ export function RulesPanel({ game }: { game: Game }) {
         <h3 id={`prizes-${game.slug}`} className="px-6 pt-6 text-xl">
           Prize table
         </h3>
-        <p className="px-6 pt-1 text-sm text-ink-600">Prizes are your stake per line multiplied by the figure shown.</p>
+        <p className="px-6 pt-1 text-sm text-ink-600">Prizes are your stake per line multiplied by the figure shown. Odds are exact, per line.</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-paper text-ink-700">
@@ -41,6 +41,9 @@ export function RulesPanel({ game }: { game: Game }) {
                 <th scope="col" className="px-6 py-2.5 font-semibold">
                   Prize
                 </th>
+                <th scope="col" className="px-6 py-2.5 font-semibold">
+                  Odds per line
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -50,6 +53,7 @@ export function RulesPanel({ game }: { game: Game }) {
                     {r.match}
                   </th>
                   <td className="px-6 py-2.5 font-mono">{r.prize}</td>
+                  <td className="whitespace-nowrap px-6 py-2.5 font-mono">{r.odds}</td>
                 </tr>
               ))}
             </tbody>

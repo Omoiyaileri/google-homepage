@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, Gift, List, PokerChip, Question, SignOut, SoccerBall, Ticket, Trophy, Wallet, X } from "@phosphor-icons/react";
-import { Logo } from "@/components/brand/Logo";
+import { CaretDown, Gift, List, PokerChip, Question, SealCheck, SignOut, SoccerBall, Ticket, Trophy, Wallet, X } from "@phosphor-icons/react";
+import { Logo, Symbol } from "@/components/brand/Logo";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { useUi } from "@/components/providers/Providers";
 import { useDemo } from "@/lib/demo/store";
@@ -25,10 +25,12 @@ export function SiteHeader() {
   const [drawer, setDrawer] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-willow text-white shadow-[0_2px_0_rgb(0_0_0/0.15)]">
+    <>
+    <header className="sticky top-0 z-40 bg-night text-white shadow-[0_2px_0_rgb(0_0_0/0.15)]">
       <div className="container-tbt flex h-16 items-stretch gap-3 lg:h-[72px]">
         <Link href="/" className="flex shrink-0 items-center rounded-md" aria-label="Turn By Turn home">
-          <Logo version="reversed" width={176} priority className="h-auto w-[176px] xl:w-[196px]" />
+          <Symbol version="reversed" size={64} className="h-auto w-16 lg:hidden" />
+          <Logo version="reversed" width={176} priority className="hidden h-auto w-[176px] lg:block xl:w-[196px]" />
         </Link>
 
         <nav aria-label="Main" className="ml-2 hidden items-stretch lg:flex xl:ml-6">
@@ -39,14 +41,14 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-w-[4.75rem] flex-col items-center justify-center gap-1 px-2 text-[11.5px] font-semibold uppercase tracking-wide transition-colors xl:min-w-[5.5rem] xl:px-3 ${
-                  active ? "bg-green-wash text-willow" : "text-white/90 hover:bg-white/8 hover:text-white"
+                className={`relative flex min-w-[4.3rem] flex-col items-center justify-center gap-1 px-1.5 text-[11px] font-semibold uppercase tracking-wide transition-colors xl:min-w-[5.2rem] xl:px-2.5 xl:text-[11.5px] ${
+                  active ? "bg-sun text-night" : "text-white/90 hover:bg-white/8 hover:text-white"
                 }`}
               >
                 <NavGlyph name={item.icon} className="size-7" />
                 <span className="whitespace-nowrap">{item.label}</span>
                 {item.soon && (
-                  <span className={`absolute right-1 top-1.5 rounded-full px-1.5 text-[9px] font-bold ${active ? "bg-willow text-white" : "bg-green-wash text-willow"}`}>SOON</span>
+                  <span className={`absolute right-1 top-1.5 rounded-full px-1.5 text-[9px] font-bold ${active ? "bg-night text-white" : "bg-sun text-night"}`}>SOON</span>
                 )}
               </Link>
             );
@@ -62,27 +64,27 @@ export function SiteHeader() {
           ) : user ? (
             <>
               <span className="hidden sm:block">
-                <ButtonLink href="/account/wallet" variant="accent" size="sm" className="uppercase tracking-wide shadow-[0_3px_0_#005c3d]">
+                <ButtonLink href="/account/wallet" variant="accent" size="sm" className="uppercase tracking-wide shadow-[0_3px_0_#c98a00]">
                   <Wallet weight="fill" className="size-4" aria-hidden /> Deposit
                 </ButtonLink>
               </span>
               <Link href="/account/wallet" className="rounded-lg px-1 leading-tight hover:bg-white/5" aria-label={`Cash balance ${naira(user.cash)}. Open wallet`}>
                 <span className="flex items-center gap-1.5 font-mono text-[13px] font-semibold tabular-nums">
-                  <Wallet weight="fill" className="size-3.5 text-green-wash" aria-hidden /> {naira(user.cash)}
+                  <Wallet weight="fill" className="size-3.5 text-sun" aria-hidden /> {naira(user.cash)}
                 </span>
                 <span className="flex items-center gap-1.5 font-mono text-[13px] tabular-nums text-white/85">
-                  <Gift weight="fill" className="size-3.5 text-green-wash" aria-hidden /> {naira(user.bonus?.status === "active" ? user.bonus.amount : 0)}
+                  <Gift weight="fill" className="size-3.5 text-sun" aria-hidden /> {naira(user.bonus?.status === "active" ? user.bonus.amount : 0)}
                 </span>
               </Link>
               <AccountMenu user={user} />
             </>
           ) : (
-            <div className="flex overflow-hidden rounded-full bg-green-wash shadow-[0_3px_0_#005c3d]">
-              <button type="button" onClick={() => openAuth("login")} className="min-h-10 px-4 text-sm font-bold text-willow hover:bg-white sm:px-5">
+            <div className="flex overflow-hidden rounded-full bg-sun shadow-[0_3px_0_#c98a00]">
+              <button type="button" onClick={() => openAuth("login")} className="min-h-10 px-4 text-sm font-bold text-night hover:bg-white sm:px-5">
                 Login
               </button>
-              <span className="w-px bg-willow/30" aria-hidden />
-              <button type="button" onClick={() => openAuth("register")} className="min-h-10 px-4 text-sm font-bold text-willow hover:bg-white sm:px-5">
+              <span className="w-px bg-night/30" aria-hidden />
+              <button type="button" onClick={() => openAuth("register")} className="min-h-10 px-4 text-sm font-bold text-night hover:bg-white sm:px-5">
                 Register
               </button>
             </div>
@@ -100,12 +102,36 @@ export function SiteHeader() {
         </div>
       </div>
 
+
       <MobileDrawer open={drawer} onClose={() => setDrawer(false)} pathname={pathname} user={ready ? user : null} onAuth={(v) => { setDrawer(false); openAuth(v); }} />
     </header>
+      {/* Mobile section bar: icons over labels, scrolls sideways */}
+      <nav aria-label="Sections" className="border-t border-white/10 bg-night lg:hidden">
+        <ul className="scrollbar-none flex overflow-x-auto px-2">
+          {MAIN_NAV.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href} className="shrink-0">
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex min-h-14 min-w-[4.6rem] flex-col items-center justify-center gap-0.5 px-2 text-[10.5px] font-semibold uppercase tracking-wide ${active ? "text-sun" : "text-white/85"}`}
+                >
+                  <NavGlyph name={item.icon} className="size-6" />
+                  <span className="whitespace-nowrap">{item.label}</span>
+                  {active && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-sun" aria-hidden />}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="pop-stripe h-1" aria-hidden />
+    </>
   );
 }
 
-const GLYPHS = { lottery: Ticket, casino: PokerChip, npfl: SoccerBall, results: Trophy, promotions: Gift, help: Question };
+const GLYPHS = { lottery: Ticket, casino: PokerChip, npfl: SoccerBall, results: Trophy, verify: SealCheck, promotions: Gift, help: Question };
 
 function NavGlyph({ name, className }: { name: NavIcon; className?: string }) {
   const Icon = GLYPHS[name];
@@ -138,10 +164,10 @@ function AccountMenu({ user }: { user: PublicUser }) {
         aria-haspopup="menu"
         className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 hover:bg-white/10"
       >
-        <span className="relative grid size-9 place-items-center rounded-full bg-green-wash font-display text-sm font-bold text-willow">
+        <span className="relative grid size-9 place-items-center rounded-full bg-sun font-display text-sm font-bold text-night">
           {initials(user.firstName, user.lastName)}
           {user.unread > 0 && (
-            <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-willow ring-2 ring-willow">
+            <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-night ring-2 ring-night">
               {user.unread}
             </span>
           )}
@@ -222,7 +248,7 @@ function MobileDrawer({
   return (
     <div className="fixed inset-0 z-50 lg:hidden" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
       <button type="button" className="absolute inset-0 animate-fade-in bg-ink-900/60" aria-label="Close menu" onClick={onClose} />
-      <div className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] animate-fade-in flex-col overflow-y-auto bg-willow text-white shadow-lift">
+      <div className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] animate-fade-in flex-col overflow-y-auto bg-night text-white shadow-lift">
         <div className="flex h-16 items-center justify-between px-4">
           <span className="font-display text-lg font-bold">Menu</span>
           <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="Close menu">
@@ -252,7 +278,7 @@ function MobileDrawer({
                   className="flex min-h-12 items-center gap-2 rounded-xl px-3 text-base font-semibold hover:bg-white/10 aria-[current=page]:bg-white/10"
                 >
                   {item.label}
-                  {item.soon && <span className="rounded-full bg-green-wash px-1.5 py-px text-[10px] font-bold uppercase text-willow">Soon</span>}
+                  {item.soon && <span className="rounded-full bg-sun px-1.5 py-px text-[10px] font-bold uppercase text-night">Soon</span>}
                 </Link>
               </li>
             ))}
@@ -260,20 +286,20 @@ function MobileDrawer({
         </nav>
         {user ? (
           <div className="mt-3 border-t border-white/15 px-2 pt-3">
-            <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-green-wash">My account</p>
+            <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-sun">My account</p>
             <ul>
               {ACCOUNT_NAV.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} onClick={onClose} className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-white/10">
-                    <AccountIcon name={item.icon} className="size-5 text-green-wash" />
+                    <AccountIcon name={item.icon} className="size-5 text-sun" />
                     <span className="flex-1">{item.label}</span>
-                    {item.icon === "inbox" && user.unread > 0 && <span className="rounded-full bg-green-wash px-2 text-xs font-bold text-willow">{user.unread}</span>}
+                    {item.icon === "inbox" && user.unread > 0 && <span className="rounded-full bg-sun px-2 text-xs font-bold text-night">{user.unread}</span>}
                   </Link>
                 </li>
               ))}
               <li>
                 <button type="button" onClick={() => { logout(); onClose(); }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-white/10">
-                  <SignOut className="size-5 text-green-wash" aria-hidden />
+                  <SignOut className="size-5 text-sun" aria-hidden />
                   Log out
                 </button>
               </li>

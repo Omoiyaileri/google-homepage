@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useNow } from "@/lib/hooks";
-import { openDrawNo, salesCloseAt, type Game } from "@/lib/games";
+import { gameVars, openDrawNo, salesCloseAt, type Game } from "@/lib/games";
 import { pad, splitDuration } from "@/lib/format";
 import { GameLogo } from "./GameLogo";
 
@@ -23,7 +23,11 @@ export function LotteryTile({ game }: { game: Game }) {
         href={`/lottery/${game.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-[0_2px_8px_rgba(33,33,33,0.18)] transition-transform duration-200 hover:-translate-y-1 hover:shadow-lift"
       >
-        <div className="grid aspect-[4/3] place-items-center bg-paper p-3">
+        <div
+          className="relative grid aspect-[4/3] place-items-center p-3"
+          style={{ ...gameVars(game), background: "linear-gradient(160deg, color-mix(in srgb, var(--g-glow) 22%, white), color-mix(in srgb, var(--g-from) 14%, white))" }}
+        >
+          <span className="absolute inset-x-0 top-0 h-1.5 bg-game" aria-hidden />
           <GameLogo game={game} className="h-auto w-full" />
         </div>
         <div className="border-t border-ink-300/60 px-2 py-2.5 text-center">

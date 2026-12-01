@@ -72,7 +72,7 @@ export function SlotMachine({ slug }: { slug: string }) {
           if (reel === 2) {
             setResult(outcome);
             if (mode === "demo" && outcome.win) setDemoCredits((c) => c + outcome.win);
-            if (outcome.win >= totalBet * 10) toast({ tone: "success", title: `Big win: ${naira(outcome.win)}`, body: game.name });
+            if (outcome.win >= totalBet * 10) toast({ tone: "success", title: `${game.name}: you won ${naira(outcome.win)}`, body: mode === "real" ? "Added to your cash balance." : "Demo credits added." });
           }
         }, reduced ? 50 * (reel + 1) : ms),
       );
@@ -144,7 +144,7 @@ export function SlotMachine({ slug }: { slug: string }) {
                   return (
                     <div
                       key={row}
-                      className={`grid aspect-square place-items-center border-b border-ink-300/50 p-[18%] last:border-b-0 ${hit ? "animate-pulse bg-green-wash/60" : ""}`}
+                      className={`grid aspect-square place-items-center border-b border-ink-300/50 p-[18%] last:border-b-0 ${hit ? "animate-pulse bg-sun/60" : ""}`}
                     >
                       <SymbolIcon name={game.symbols[sym]} className="h-full w-full animate-ball-in" color={sym === 0 ? "#009966" : sym === 1 ? "#005c3d" : top} />
                       <span className="sr-only">{game.symbols[sym]}</span>
@@ -158,22 +158,22 @@ export function SlotMachine({ slug }: { slug: string }) {
 
         <div className="mt-3 grid min-h-14 place-items-center rounded-xl bg-ink-900/30 px-4 text-center text-white" aria-live="polite">
           {busy ? (
-            <p className="font-semibold">Good luck…</p>
+            <p className="font-semibold">Spinning…</p>
           ) : result ? (
             result.win > 0 ? (
               <p className="font-display text-2xl font-bold" style={{ color: accent }}>
                 WIN {naira(result.win)}
               </p>
             ) : (
-              <p className="font-semibold text-white/85">No win this time. Next turn could be yours.</p>
+              <p className="font-semibold text-white/85">No win this round.</p>
             )
           ) : (
             <p className="font-semibold text-white/85">Match 3 symbols on any of the 5 lines</p>
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
-          <div className="flex items-center gap-2 text-white">
+        <div className="mt-3 flex flex-col items-stretch gap-3 px-1 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
+          <div className="flex items-center justify-center gap-2 text-white">
             <button
               type="button"
               onClick={() => setBetIndex((i) => Math.max(0, i - 1))}
@@ -197,7 +197,7 @@ export function SlotMachine({ slug }: { slug: string }) {
               <Plus weight="bold" className="size-4" aria-hidden />
             </button>
           </div>
-          <Button variant="accent" size="lg" onClick={spin} disabled={busy} className="min-w-40">
+          <Button variant="accent" size="lg" onClick={spin} disabled={busy} className="min-w-40 w-full min-[420px]:w-auto">
             <ArrowsClockwise weight="bold" className={`size-5 ${busy ? "animate-spin" : ""}`} aria-hidden /> {busy ? "Spinning" : "Spin"}
           </Button>
         </div>

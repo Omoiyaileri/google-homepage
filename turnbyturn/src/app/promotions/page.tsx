@@ -12,7 +12,7 @@ const promos = [
   {
     id: "welcome",
     Icon: Gift,
-    tone: "bg-green-deep",
+    tone: "bg-[linear-gradient(120deg,#be185d,#c2410c)]",
     title: "Double your first deposit",
     lede: `100% bonus up to ${naira(WELCOME_BONUS.cap)} when you deposit ${naira(WELCOME_BONUS.minDeposit)} or more.`,
     cta: { href: "/account/wallet", label: "Deposit now" },
@@ -27,7 +27,7 @@ const promos = [
   {
     id: "refer",
     Icon: HandCoins,
-    tone: "bg-willow",
+    tone: "bg-tbt-gradient",
     title: "Refer a friend",
     lede: `Get ${naira(REFERRAL_REWARD)} for every friend who joins with your code and makes a first deposit.`,
     cta: { href: "/account/refer", label: "Get your code" },
@@ -41,7 +41,7 @@ const promos = [
   {
     id: "npfl",
     Icon: SoccerBall,
-    tone: "bg-ink-900",
+    tone: "bg-[linear-gradient(120deg,#1a1433,#0e7490)]",
     title: "NPFL launch offer",
     lede: "NPFL betting is coming. Join the waitlist to hear about the launch offer first.",
     cta: { href: "/npfl", label: "Join the waitlist" },
@@ -58,12 +58,12 @@ export default function PromotionsPage() {
           <article key={id} id={id} className="scroll-mt-28 overflow-hidden rounded-2xl bg-white shadow-card">
             <div className={`relative isolate grid gap-6 p-6 text-white sm:p-10 md:grid-cols-[1fr_auto] md:items-center ${tone}`}>
               {i % 2 === 0 ? (
-                <DotClover className="absolute -right-10 top-0 -z-10 h-full w-[28rem] text-green-wash/25" cols={30} rows={18} />
+                <DotClover className="absolute -right-10 top-0 -z-10 h-full w-[28rem] text-sun/25" cols={30} rows={18} />
               ) : (
                 <RingPattern id={`promo-${id}`} className="absolute inset-0 -z-10 text-green-core" opacity={0.18} />
               )}
               <div>
-                <Icon weight="fill" className="size-10 text-green-wash" aria-hidden />
+                <Icon weight="fill" className="size-10 text-sun" aria-hidden />
                 <h2 className="mt-4 text-3xl sm:text-4xl">{title}</h2>
                 <p className="mt-2 max-w-xl text-lg text-white/90">{lede}</p>
               </div>

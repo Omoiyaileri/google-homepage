@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AccountHeader, EmptyState, Pagination, StatusBadge, useAccountUser } from "./AccountShell";
+import { PayoutStageBadge } from "./PayoutTracker";
 import { Select } from "@/components/ui/Field";
 import { fmtDate, fmtTime, lagosDayStart, naira } from "@/lib/format";
 import type { TxType } from "@/lib/demo/types";
@@ -106,10 +107,16 @@ export function TransactionsView() {
                     <td className="px-4 py-3">
                       <span className="block">{t.note}</span>
                       <span className="font-mono text-xs text-ink-600">Ref {t.ref}</span>
-                      {t.status !== "completed" && (
+                      {t.type === "withdrawal" ? (
                         <span className="ml-2">
-                          <StatusBadge status={t.status} />
+                          <PayoutStageBadge tx={t} />
                         </span>
+                      ) : (
+                        t.status !== "completed" && (
+                          <span className="ml-2">
+                            <StatusBadge status={t.status} />
+                          </span>
+                        )
                       )}
                     </td>
                     <td className="px-4 py-3 text-right font-mono font-semibold text-green-deep">{t.dir === "cr" ? naira(t.amount) : ""}</td>
@@ -140,7 +147,7 @@ export function TransactionsView() {
                   <span className="text-ink-600">
                     Balance <span className="font-mono text-ink-900">{naira(t.balance)}</span>
                   </span>
-                  {t.status !== "completed" && <StatusBadge status={t.status} />}
+                  {t.type === "withdrawal" ? <PayoutStageBadge tx={t} /> : t.status !== "completed" && <StatusBadge status={t.status} />}
                 </div>
               </li>
             ))}

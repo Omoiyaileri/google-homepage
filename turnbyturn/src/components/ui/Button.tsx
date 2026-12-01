@@ -9,13 +9,13 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   // White on Green Deep: 8.08:1
-  primary: "bg-green-deep text-white hover:bg-willow focus-visible:outline-green-core",
+  primary: "bg-green-deep text-white hover:bg-night focus-visible:outline-green-core",
   // Inked Willow on Green Wash: 8.97:1 — the main call to action on dark fields
-  accent: "bg-green-wash text-willow hover:bg-white focus-visible:outline-green-wash",
+  accent: "bg-sun text-night hover:bg-white focus-visible:outline-sun",
   outline: "border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white focus-visible:outline-green-core",
-  "outline-light": "border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-willow focus-visible:outline-green-wash",
-  ghost: "text-green-deep hover:bg-green-wash/40 focus-visible:outline-green-core",
-  "ghost-light": "text-white hover:bg-white/10 focus-visible:outline-green-wash",
+  "outline-light": "border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-night focus-visible:outline-sun",
+  ghost: "text-green-deep hover:bg-sun/40 focus-visible:outline-green-core",
+  "ghost-light": "text-white hover:bg-white/10 focus-visible:outline-sun",
   danger: "border-2 border-void text-void hover:bg-void hover:text-white focus-visible:outline-void",
 };
 

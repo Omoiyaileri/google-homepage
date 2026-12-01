@@ -17,10 +17,10 @@ export default function LotteryLobbyPage() {
         </ul>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-          <Link href="/results" className="inline-flex min-h-11 w-64 items-center justify-center rounded-md bg-green-deep px-5 font-semibold text-white shadow-[0_3px_0_#003322] hover:bg-willow">
+          <Link href="/results" className="inline-flex min-h-11 w-64 items-center justify-center rounded-md bg-green-deep px-5 font-semibold text-white shadow-[0_3px_0_#0f0b24] hover:bg-night">
             View Results
           </Link>
-          <Link href="/account/tickets" className="inline-flex min-h-11 w-64 items-center justify-center rounded-md bg-green-deep px-5 font-semibold text-white shadow-[0_3px_0_#003322] hover:bg-willow">
+          <Link href="/account/tickets" className="inline-flex min-h-11 w-64 items-center justify-center rounded-md bg-green-deep px-5 font-semibold text-white shadow-[0_3px_0_#0f0b24] hover:bg-night">
             View My Lottery Ticket
           </Link>
         </div>

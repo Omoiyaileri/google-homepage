@@ -84,7 +84,7 @@ export function Providers({ children }: { children: ReactNode }) {
               role={t.tone === "error" ? "alert" : "status"}
               className="pointer-events-auto flex w-full max-w-sm animate-slide-up items-start gap-3 rounded-xl bg-ink-900 px-4 py-3 text-white shadow-lift"
             >
-              <Icon weight="fill" className={t.tone === "error" ? "mt-0.5 size-5 shrink-0 text-[#ff9b8f]" : "mt-0.5 size-5 shrink-0 text-green-wash"} aria-hidden />
+              <Icon weight="fill" className={t.tone === "error" ? "mt-0.5 size-5 shrink-0 text-[#ff9b8f]" : "mt-0.5 size-5 shrink-0 text-sun"} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{t.title}</p>
                 {t.body && <p className="mt-0.5 text-sm text-white/80">{t.body}</p>}

@@ -47,7 +47,7 @@ function ModalHeader({ title, sub }: { title: string; sub?: string }) {
 
 function DemoHint({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-green-core/40 bg-green-wash/30 p-3 text-sm text-ink-900">
+    <div className="flex gap-3 rounded-xl border border-green-core/40 bg-sun/30 p-3 text-sm text-ink-900">
       <ChatCircleDots weight="fill" className="mt-0.5 size-5 shrink-0 text-green-deep" aria-hidden />
       <div>{children}</div>
     </div>

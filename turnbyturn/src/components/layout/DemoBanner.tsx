@@ -13,7 +13,7 @@ export function DemoBanner() {
     <div className="bg-ink-900 text-white">
       <div className="container-tbt flex min-h-9 items-center justify-between gap-x-4 gap-y-1 py-1.5 text-[13px] max-sm:flex-wrap">
         <p className="flex items-center gap-2">
-          <Flask weight="fill" className="size-4 shrink-0 text-green-wash" aria-hidden />
+          <Flask weight="fill" className="size-4 shrink-0 text-sun" aria-hidden />
           <span>
             <strong className="font-semibold">Demo mode.</strong> <span className="hidden sm:inline">Balances, tickets and draws are simulated. No real money is used.</span>
             <span className="sm:hidden">No real money.</span>
@@ -24,7 +24,7 @@ export function DemoBanner() {
             <span>Reset all demo data?</span>
             <button
               type="button"
-              className="font-semibold text-green-wash underline underline-offset-2 hover:text-white"
+              className="font-semibold text-sun underline underline-offset-2 hover:text-white"
               onClick={() => {
                 resetDemo();
                 setConfirming(false);

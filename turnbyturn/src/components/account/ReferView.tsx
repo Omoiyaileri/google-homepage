@@ -34,16 +34,16 @@ export function ReferView() {
   return (
     <>
       <AccountHeader title="Refer a friend" sub={`Get ${naira(REFERRAL_REWARD)} for every friend who joins and makes a first deposit.`} />
-      <div className="bg-tbt-gradient rounded-2xl p-6 text-white shadow-card sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-wide text-green-wash">Your referral code</p>
+      <div className="bg-[linear-gradient(120deg,#6d28d9,#be185d)] rounded-2xl p-6 text-white shadow-card sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-wide text-sun">Your referral code</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <span className="rounded-xl bg-white px-4 py-2 font-mono text-2xl font-semibold tracking-widest text-willow">{user.referralCode}</span>
+          <span className="rounded-xl bg-white px-4 py-2 font-mono text-2xl font-semibold tracking-widest text-night">{user.referralCode}</span>
           <Button variant="accent" onClick={() => copy("code")}>
             {copied === "code" ? <Check weight="bold" className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
             {copied === "code" ? "Copied" : "Copy code"}
           </Button>
         </div>
-        <p className="mt-5 text-sm font-semibold uppercase tracking-wide text-green-wash">Your link</p>
+        <p className="mt-5 text-sm font-semibold uppercase tracking-wide text-sun">Your link</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="min-w-0 max-w-full truncate rounded-xl bg-white/10 px-4 py-2.5 font-mono text-sm">{origin ? link : "…"}</span>
           <Button variant="outline-light" size="sm" onClick={() => copy("link")}>
@@ -55,7 +55,7 @@ export function ReferView() {
             href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-willow hover:bg-green-wash"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-night hover:bg-sun"
           >
             <WhatsappLogo weight="fill" className="size-5" aria-hidden /> Share on WhatsApp
           </a>

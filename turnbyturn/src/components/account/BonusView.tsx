@@ -24,7 +24,7 @@ export function BonusView() {
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid size-12 place-items-center rounded-xl bg-green-wash/60 text-willow">
+              <span className="grid size-12 place-items-center rounded-xl bg-sun/60 text-night">
                 <Gift weight="fill" className="size-7" aria-hidden />
               </span>
               <div>

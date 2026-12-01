@@ -45,7 +45,7 @@ export default function NpflPage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ Icon, title, body }) => (
             <li key={title} className="rounded-2xl bg-white p-6 shadow-card">
-              <span className="grid size-12 place-items-center rounded-xl bg-green-wash/50 text-willow">
+              <span className="grid size-12 place-items-center rounded-xl bg-sun/50 text-night">
                 <Icon weight="fill" className="size-7" aria-hidden />
               </span>
               <h3 className="mt-4 text-xl">{title}</h3>

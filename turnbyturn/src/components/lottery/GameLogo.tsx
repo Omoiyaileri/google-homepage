@@ -1,4 +1,4 @@
-import type { Game } from "@/lib/games";
+import { PALETTES, type Game } from "@/lib/games";
 
 /**
  * Wordmark-style logos for the TBT sample draw games (original artwork).
@@ -19,10 +19,11 @@ const LOGOS: Record<string, { balls: string[]; line1: string; line2: string }> =
 
 export function GameLogo({ game, tone = "light", className = "" }: { game: Game; tone?: "light" | "dark"; className?: string }) {
   const spec = LOGOS[game.slug] ?? { balls: [game.mark], line1: game.name.toUpperCase(), line2: "" };
-  const ink = tone === "dark" ? "#ffffff" : "#003322";
-  const accent = tone === "dark" ? "#9fdbc7" : "#005c3d";
-  const ballFills = tone === "dark" ? ["#ffffff", "#9fdbc7", "#009966"] : ["#003322", "#009966", "#9fdbc7"];
-  const ballText = tone === "dark" ? ["#003322", "#003322", "#ffffff"] : ["#ffffff", "#ffffff", "#003322"];
+  const pal = PALETTES[game.theme];
+  const ink = tone === "dark" ? "#ffffff" : "#1a1433";
+  const accent = tone === "dark" ? "#ffc83d" : pal.from;
+  const ballFills = tone === "dark" ? ["#ffffff", "#ffc83d", pal.glow] : [pal.from, "#ffc83d", pal.to];
+  const ballText = tone === "dark" ? [pal.to, "#1a1433", "#1a1433"] : ["#ffffff", "#1a1433", "#ffffff"];
   const single = spec.balls.length === 1;
   // Syne capitals run about 0.86em wide; size line 1 so it always fits the space right of the balls.
   const textX = single ? 92 : 104;
@@ -38,7 +39,7 @@ export function GameLogo({ game, tone = "light", className = "" }: { game: Game;
           const cy = single ? 60 : 44 + i * 30;
           return (
             <g key={i}>
-              <circle cx={cx} cy={cy} r={r} fill={ballFills[i % 3]} stroke={tone === "dark" ? "#003322" : "#f7f5f0"} strokeWidth={3} />
+              <circle cx={cx} cy={cy} r={r} fill={ballFills[i % 3]} stroke={tone === "dark" ? pal.to : "#ffffff"} strokeWidth={3} />
               <circle cx={cx} cy={cy} r={r - 7} fill="none" stroke={ballText[i % 3]} strokeOpacity={0.25} strokeWidth={1.5} />
               <text x={cx} y={cy + (single ? 11 : 7)} textAnchor="middle" fontSize={single ? 30 : 20} fill={ballText[i % 3]}>
                 {b}

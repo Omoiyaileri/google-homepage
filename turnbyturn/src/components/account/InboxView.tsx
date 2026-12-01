@@ -47,7 +47,7 @@ export function InboxView() {
                     type="button"
                     onClick={() => select(m)}
                     aria-expanded={active}
-                    className={`flex w-full items-start gap-3 px-4 py-4 text-left transition-colors ${active ? "bg-green-wash/30" : "hover:bg-paper"}`}
+                    className={`flex w-full items-start gap-3 px-4 py-4 text-left transition-colors ${active ? "bg-sun/30" : "hover:bg-paper"}`}
                   >
                     <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-full ${m.read ? "bg-paper text-ink-600" : "bg-green-deep text-white"}`}>
                       <Icon weight="fill" className="size-5" aria-hidden />

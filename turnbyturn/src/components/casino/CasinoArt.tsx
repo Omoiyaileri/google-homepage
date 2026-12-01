@@ -48,8 +48,8 @@ export function CasinoArt({ game, className = "" }: { game: CasinoGame; classNam
         </p>
       </div>
       <div className="absolute left-2 top-2 flex gap-1">
-        {game.categories.includes("jackpot") && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-willow">Jackpot</span>}
-        {game.categories.includes("new") && <span className="rounded-full bg-green-wash px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-willow">New</span>}
+        {game.categories.includes("jackpot") && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-night">Jackpot</span>}
+        {game.categories.includes("new") && <span className="rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-night">New</span>}
       </div>
     </div>
   );

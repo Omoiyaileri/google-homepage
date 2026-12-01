@@ -2,27 +2,26 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Lightning, SoccerBall } from "@phosphor-icons/react";
+import type { CSSProperties, ReactNode } from "react";
+import { CheckCircle, HandCoins, Lightning, MagnifyingGlass, Receipt, SoccerBall, Ticket } from "@phosphor-icons/react";
 import { useNow } from "@/lib/hooks";
 import { useDemo } from "@/lib/demo/store";
 import { useUi } from "@/components/providers/Providers";
-import { drawId, drawResult, drawStats, drawTime, getGame, headlinePrize, lastDrawNo, openDrawNo, salesCloseAt, type Game } from "@/lib/games";
+import { drawId, drawResult, drawStats, drawTime, gameVars, getGame, headlinePrize, lastDrawNo, openDrawNo, salesCloseAt, type Game } from "@/lib/games";
 import { fmtDate, fmtTime, int, naira, pad } from "@/lib/format";
 import { CountdownBoxes, GameCountdown } from "@/components/ui/Countdown";
 import { Symbol } from "@/components/brand/Logo";
 import { DotClover, RingPattern } from "@/components/brand/Patterns";
 import { GameLogo } from "@/components/lottery/GameLogo";
-import { themeBg } from "@/components/lottery/GameArt";
 
-/** Pill button with a stepped bottom edge, Infiniti-style but in TBT colours. */
-export function PillLink({ href, children, tone = "wash", className = "" }: { href: string; children: ReactNode; tone?: "wash" | "outline"; className?: string }) {
+/** Pill button with a stepped bottom edge (Infiniti-style). */
+export function PillLink({ href, children, tone = "sun", className = "" }: { href: string; children: ReactNode; tone?: "sun" | "outline"; className?: string }) {
   const styles =
-    tone === "wash"
-      ? "bg-green-wash text-willow shadow-[0_3px_0_#005c3d] hover:bg-white"
-      : "border-2 border-green-deep bg-white text-green-deep shadow-[0_2px_0_#005c3d] hover:bg-green-wash/40";
+    tone === "sun"
+      ? "bg-sun text-night shadow-[0_3px_0_#c98a00] hover:bg-white"
+      : "border-2 border-night bg-white text-night shadow-[0_2px_0_#1a1433] hover:bg-sun/40";
   return (
-    <Link href={href} className={`inline-flex min-h-9 items-center justify-center rounded-full px-5 text-sm font-bold transition-colors ${styles} ${className}`}>
+    <Link href={href} className={`inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-bold transition-colors ${styles} ${className}`}>
       {children}
     </Link>
   );
@@ -31,13 +30,17 @@ export function PillLink({ href, children, tone = "wash", className = "" }: { hr
 export function SectionTitle({ title, href, id }: { title: string; href?: string; id?: string }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 id={id} className="flex items-center gap-3 font-display text-2xl font-bold sm:text-[1.7rem]">
-        <span className="grid size-11 place-items-center rounded-full bg-white shadow-card">
-          <Symbol version="primary" size={34} />
+      <h2 id={id} className="flex min-w-0 items-center gap-2.5 font-display text-xl font-bold sm:gap-3 sm:text-[1.7rem]">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white shadow-card sm:size-11">
+          <Symbol version="primary" size={28} />
         </span>
-        {title}
+        <span className="truncate">{title}</span>
       </h2>
-      {href && <PillLink href={href}>View All</PillLink>}
+      {href && (
+        <PillLink href={href} className="shrink-0 px-4">
+          View All
+        </PillLink>
+      )}
     </div>
   );
 }
@@ -50,30 +53,33 @@ export function FeaturedDrawCard({ slug }: { slug: string }) {
   const at = n == null ? null : drawTime(game, n);
   const prize = n == null ? null : headlinePrize(game, n);
   return (
-    <article className={`relative isolate flex min-h-[13rem] overflow-hidden rounded-xl p-4 shadow-card sm:p-5 ${game.theme === "core" ? "bg-green-deep text-white" : themeBg[game.theme]}`}>
-      <DotClover className="absolute -right-10 -top-6 -z-10 h-[130%] w-[75%] text-green-wash/25" cols={26} rows={20} />
-      <div className="relative z-10 flex flex-1 flex-col">
-        <h3 className="text-xl font-semibold">{game.name}</h3>
-        <p className="text-sm text-white/90">
-          {at == null ? " " : (
-            <>
-              {fmtDate(at)} <em className="font-semibold not-italic">{fmtTime(at)}</em>
-            </>
-          )}
-        </p>
-        <div className="mt-2">
-          <CountdownBoxes target={n == null ? null : salesCloseAt(game, n)} size="sm" />
+    <article className="bg-game relative isolate flex min-h-[13rem] flex-col overflow-hidden rounded-xl p-4 text-white shadow-card sm:p-5" style={gameVars(game) as CSSProperties}>
+      <DotClover className="absolute -right-10 -top-6 -z-10 h-[130%] w-[75%] text-white/15" cols={26} rows={20} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-xl font-semibold">{game.name}</h3>
+          <p className="text-sm text-white/90">
+            {at == null ? " " : (
+              <>
+                Next draw {fmtDate(at)} <strong className="font-semibold">{fmtTime(at)}</strong>
+              </>
+            )}
+          </p>
         </div>
-        <p className="mt-3 text-sm font-semibold text-green-wash">*{prize?.label === "Estimated jackpot" ? "Estimated" : "Win up to"}</p>
-        <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{prize ? naira(prize.amount) : "—"}</p>
-        <div className="mt-auto pt-3">
-          <PillLink href={`/lottery/${game.slug}`}>Play Now</PillLink>
-        </div>
-      </div>
-      <div className="pointer-events-none -mr-2 flex w-[47%] shrink-0 items-center justify-center pl-1" aria-hidden>
-        <div className="w-full rounded-2xl bg-willow/40 px-1 py-2 ring-4 ring-white/10">
+        <div className="w-28 shrink-0 rounded-2xl bg-black/20 px-1 py-1.5 ring-2 ring-white/10 sm:w-36" aria-hidden>
           <GameLogo game={game} tone="dark" className="h-auto w-full" />
         </div>
+      </div>
+      <div className="mt-2">
+        <CountdownBoxes target={n == null ? null : salesCloseAt(game, n)} size="sm" />
+      </div>
+      <p className="mt-3 text-sm font-semibold text-sun">{prize?.label === "Estimated jackpot" ? "Estimated jackpot" : "Top prize (max stake)"}</p>
+      <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{prize ? naira(prize.amount) : "—"}</p>
+      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <PillLink href={`/lottery/${game.slug}`}>Play Now</PillLink>
+        <Link href={`/results/${game.slug}`} className="text-sm font-semibold text-white underline underline-offset-2 hover:text-sun">
+          Draw history
+        </Link>
       </div>
     </article>
   );
@@ -86,16 +92,18 @@ export function LiveDrawPanel({ slug = "quick-turn" }: { slug?: string }) {
   const last = now == null ? null : lastDrawNo(game, now);
   const result = last == null ? null : drawResult(game, last);
   return (
-    <Link href={`/lottery/${game.slug}`} className="relative isolate flex h-full min-h-[22rem] flex-col overflow-hidden rounded-xl bg-ink-900 p-5 text-white shadow-card">
-      <RingPattern id="live-rings" className="absolute inset-0 -z-10 text-green-core" opacity={0.16} />
+    <Link href={`/lottery/${game.slug}`} className="relative isolate flex h-full min-h-[22rem] flex-col overflow-hidden rounded-xl bg-night p-5 text-white shadow-card">
+      <div className="bg-game absolute inset-x-0 top-0 -z-10 h-1/2 opacity-80" style={gameVars(game) as CSSProperties} aria-hidden />
+      <RingPattern id="live-rings" className="absolute inset-0 -z-10 text-white" opacity={0.07} />
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-void px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
           <span className="size-2 animate-pulse rounded-full bg-white" /> Live
         </span>
-        <span className="font-mono text-xs text-white/80">{last == null ? "" : drawId(game, last)}</span>
+        <span className="font-mono text-xs text-white/85">{last == null ? "" : drawId(game, last)}</span>
       </div>
-      <GameLogo game={game} tone="dark" className="mx-auto mt-3 h-auto w-56" />
-      <div key={last ?? "x"} className="mt-3 grid grid-cols-5 gap-1.5" aria-label="Latest Quick Turn numbers">
+      <GameLogo game={game} tone="dark" className="mx-auto mt-3 h-auto w-52" />
+      <p className="mt-1 text-center text-xs text-white/80">{last == null ? " " : `Drawn at ${fmtTime(drawTime(game, last))} WAT`}</p>
+      <div key={last ?? "x"} className="mt-3 grid grid-cols-5 gap-1.5" aria-label={`Latest ${game.name} numbers`}>
         {result?.numbers.map((x, i) => (
           <span
             key={x}
@@ -108,12 +116,12 @@ export function LiveDrawPanel({ slug = "quick-turn" }: { slug?: string }) {
       </div>
       <div className="mt-auto flex items-end justify-between gap-3 pt-4">
         <div>
-          <p className="mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-green-wash">
+          <p className="mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-sun">
             <Lightning weight="fill" className="size-3.5" aria-hidden /> Next draw in
           </p>
           <GameCountdown game={game} size="sm" />
         </div>
-        <span className="inline-flex min-h-9 items-center rounded-full bg-green-wash px-4 text-sm font-bold text-willow shadow-[0_3px_0_#005c3d]">Play</span>
+        <span className="inline-flex min-h-9 items-center rounded-full bg-sun px-4 text-sm font-bold text-night shadow-[0_3px_0_#c98a00]">Play</span>
       </div>
     </Link>
   );
@@ -123,14 +131,22 @@ export function NpflBanner() {
   return (
     <Link
       href="/npfl"
-      className="group relative isolate block overflow-hidden rounded-3xl bg-cover bg-center px-6 py-10 text-center text-white shadow-lift sm:py-14"
-      style={{ backgroundImage: "url(/brand/img/bg-swirl.webp)" }}
+      className="group relative isolate block overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-lift sm:py-14"
+      style={{ background: "radial-gradient(60% 120% at 50% 120%, #22c55e55, transparent 70%), linear-gradient(135deg, #1d4ed8 0%, #1a1433 55%, #6d28d9 100%)" }}
     >
-      <div className="absolute inset-0 -z-10 bg-willow/55" aria-hidden />
-      <p className="text-sm font-bold uppercase tracking-[0.25em] text-green-wash">Bet on your favourite club &amp; win big</p>
-      <p className="mt-2 font-display text-5xl font-bold uppercase leading-none tracking-tight sm:text-7xl">NPFL Betting</p>
-      <SoccerBall weight="fill" className="mx-auto -mb-2 mt-4 size-20 text-white drop-shadow-[0_10px_16px_rgba(0,0,0,0.4)] transition-transform duration-500 group-hover:rotate-45 sm:size-24" aria-hidden />
-      <span className="mt-4 inline-flex min-h-10 items-center rounded-full bg-green-wash px-6 text-sm font-bold uppercase tracking-wide text-willow shadow-[0_3px_0_#005c3d]">Coming soon · Join the waitlist</span>
+      {/* Pitch markings */}
+      <svg className="absolute inset-0 -z-10 h-full w-full text-white/10" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden>
+        <g fill="none" stroke="currentColor" strokeWidth="3">
+          <line x1="400" y1="0" x2="400" y2="300" />
+          <circle cx="400" cy="150" r="70" />
+          <rect x="-2" y="70" width="110" height="160" />
+          <rect x="692" y="70" width="110" height="160" />
+        </g>
+      </svg>
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-sun sm:text-sm">Nigeria Premier Football League</p>
+      <p className="mt-2 font-display text-4xl font-bold uppercase leading-none tracking-tight sm:text-7xl">NPFL Betting</p>
+      <SoccerBall weight="fill" className="mx-auto -mb-2 mt-4 size-16 text-white drop-shadow-[0_10px_16px_rgba(0,0,0,0.4)] transition-transform duration-500 group-hover:rotate-45 sm:size-24" aria-hidden />
+      <span className="mt-4 inline-flex min-h-10 items-center rounded-full bg-sun px-6 text-sm font-bold uppercase tracking-wide text-night shadow-[0_3px_0_#c98a00]">Coming soon · Join waitlist</span>
     </Link>
   );
 }
@@ -144,16 +160,16 @@ export function PlayAnywhere() {
         Play Anytime, Anywhere!
       </h2>
       <div className="grid gap-5 lg:grid-cols-2">
-        <article className="relative isolate overflow-hidden rounded-2xl bg-green-deep text-white shadow-card">
-          <DotClover className="absolute -right-8 top-0 -z-10 h-full w-2/3 text-green-wash/25" cols={24} rows={16} />
-          <div className="grid min-h-56 grid-cols-[38%_1fr] items-end">
-            <div className="relative h-full min-h-56">
-              <Image src="/brand/img/aboard-man.webp" alt="" fill sizes="(min-width: 1024px) 20vw, 38vw" className="object-cover object-top" />
+        <article className="relative isolate overflow-hidden rounded-2xl text-white shadow-card" style={{ background: "linear-gradient(135deg, #be185d 0%, #c2410c 100%)" }}>
+          <DotClover className="absolute -right-8 top-0 -z-10 h-full w-2/3 text-white/15" cols={24} rows={16} />
+          <div className="grid sm:min-h-56 sm:grid-cols-[38%_1fr] sm:items-end">
+            <div className="relative h-52 sm:h-full sm:min-h-56">
+              <Image src="/brand/img/aboard-man.webp" alt="" fill sizes="(min-width: 1024px) 20vw, (min-width: 640px) 38vw, 100vw" className="object-cover object-top" />
             </div>
             <div className="self-center p-5 sm:p-7">
               <p className="font-display text-2xl font-bold uppercase leading-tight sm:text-3xl">100% Bonus</p>
-              <p className="font-display text-lg font-bold uppercase text-green-wash">On first time deposit</p>
-              <p className="mt-2 text-white/90">Double your first deposit, up to ₦10,000. Sign up today and give your play a bigger turn.</p>
+              <p className="font-display text-lg font-bold uppercase text-sun">On first time deposit</p>
+              <p className="mt-2 text-white/95">Your first deposit is matched up to ₦10,000. Clear terms, no small print.</p>
               <div className="mt-4">
                 {user ? (
                   <PillLink href="/account/wallet">Deposit Now</PillLink>
@@ -161,7 +177,7 @@ export function PlayAnywhere() {
                   <button
                     type="button"
                     onClick={() => openAuth("register")}
-                    className="inline-flex min-h-9 items-center rounded-full bg-green-wash px-5 text-sm font-bold text-willow shadow-[0_3px_0_#005c3d] hover:bg-white"
+                    className="inline-flex min-h-9 items-center rounded-full bg-sun px-5 text-sm font-bold text-night shadow-[0_3px_0_#c98a00] hover:bg-white"
                   >
                     Register Now
                   </button>
@@ -170,18 +186,18 @@ export function PlayAnywhere() {
             </div>
           </div>
         </article>
-        <article className="relative isolate overflow-hidden rounded-2xl bg-willow text-white shadow-card">
-          <RingPattern id="anywhere-rings" className="absolute inset-0 -z-10 text-green-core" opacity={0.18} />
-          <div className="grid min-h-56 grid-cols-[1fr_42%] items-center">
+        <article className="bg-tbt-gradient relative isolate overflow-hidden rounded-2xl text-white shadow-card">
+          <RingPattern id="anywhere-rings" className="absolute inset-0 -z-10 text-white" opacity={0.08} />
+          <div className="grid sm:min-h-56 sm:grid-cols-[1fr_42%] sm:items-center">
             <div className="p-5 sm:p-7">
               <p className="font-display text-2xl font-bold uppercase leading-tight sm:text-3xl">Explore our platforms</p>
-              <p className="mt-2 text-white/90">From TBT kiosks across the city to mobile and web. Play your turn wherever you are.</p>
+              <p className="mt-2 text-white/90">TBT kiosks, mobile and web. Same games, same odds, same receipts.</p>
               <div className="mt-4">
                 <PillLink href="/how-to-play">How to play</PillLink>
               </div>
             </div>
-            <div className="relative h-full min-h-56">
-              <Image src="/brand/img/kiosk.webp" alt="A Turn By Turn retail kiosk" fill sizes="(min-width: 1024px) 22vw, 42vw" className="object-contain object-center p-3" />
+            <div className="relative order-first h-48 sm:order-none sm:h-full sm:min-h-56">
+              <Image src="/brand/img/kiosk.webp" alt="A Turn By Turn retail kiosk" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 100vw" className="object-contain object-center p-3" />
             </div>
           </div>
         </article>
@@ -197,34 +213,34 @@ export function ResultCard({ game }: { game: Game }) {
   const stats = n == null ? null : drawStats(game, n);
   return (
     <article className="flex flex-col overflow-hidden rounded-xl bg-white shadow-card">
-      <div className={`relative isolate px-4 pb-4 pt-5 text-center ${game.theme === "core" ? "bg-green-deep text-white" : themeBg[game.theme]}`}>
-        <DotClover className="absolute inset-0 -z-10 h-full w-full text-green-wash/20" cols={30} rows={14} />
-        <GameLogo game={game} tone="dark" className="mx-auto h-auto w-48" />
+      <div className="bg-game relative isolate px-4 pb-4 pt-5 text-center text-white" style={gameVars(game) as CSSProperties}>
+        <DotClover className="absolute inset-0 -z-10 h-full w-full text-white/15" cols={30} rows={14} />
+        <GameLogo game={game} tone="dark" className="mx-auto h-auto w-44" />
         <h3 className="mt-2 text-lg font-semibold">{game.name}</h3>
-        <p className="text-sm text-white/90">{n == null ? " " : `#${n + 1} | ${fmtDate(drawTime(game, n))} ${fmtTime(drawTime(game, n))}`}</p>
+        <p className="font-mono text-sm text-white/90">{n == null ? " " : `${drawId(game, n)} · ${fmtDate(drawTime(game, n))} ${fmtTime(drawTime(game, n))}`}</p>
       </div>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1.5">
           {r?.numbers.map((x) => (
-            <span key={x} className="grid size-9 place-items-center rounded-full bg-white font-mono text-sm font-semibold text-ink-900 ring-[3px] ring-inset ring-green-core">
+            <span key={x} className="grid size-9 place-items-center rounded-full bg-white font-mono text-sm font-semibold text-ink-900 ring-[3px] ring-inset" style={{ ["--tw-ring-color" as string]: "var(--game)", ...gameVars(game) } as CSSProperties}>
               {pad(x)}
             </span>
           ))}
           {r?.bonus != null && (
             <>
               <span className="self-center font-semibold text-ink-600">+</span>
-              <span className="grid size-9 place-items-center rounded-full bg-green-wash font-mono text-sm font-bold text-willow ring-[3px] ring-inset ring-green-core">{pad(r.bonus)}</span>
+              <span className="grid size-9 place-items-center rounded-full bg-sun font-mono text-sm font-bold text-night">{pad(r.bonus)}</span>
             </>
           )}
         </div>
         <dl className="mt-3 grid grid-cols-2 divide-x divide-ink-300 text-center">
           <div>
             <dt className="text-sm text-ink-700">Total Payout</dt>
-            <dd className="font-semibold">{stats ? naira(stats.payout) : "—"}</dd>
+            <dd className="font-mono font-semibold">{stats ? naira(stats.payout) : "—"}</dd>
           </div>
           <div>
             <dt className="text-sm text-ink-700">Total Winners</dt>
-            <dd className="font-semibold">{stats ? int(stats.winners) : "—"}</dd>
+            <dd className="font-mono font-semibold">{stats ? int(stats.winners) : "—"}</dd>
           </div>
         </dl>
         <div className="mt-4 flex justify-center gap-2">
@@ -240,18 +256,58 @@ export function ResultCard({ game }: { game: Game }) {
   );
 }
 
-export function TrustBlock() {
+const PROOF_STEPS = [
+  { n: 1, Icon: Ticket, title: "Play", body: "Pick a game and stake.", color: "#ffc83d", text: "#1a1433" },
+  { n: 2, Icon: Receipt, title: "Receive", body: "Receipt ID, timestamp and odds.", color: "#047857", text: "#ffffff" },
+  { n: 3, Icon: MagnifyingGlass, title: "Verify", body: "Public results archive.", color: "#c2410c", text: "#ffffff" },
+  { n: 4, Icon: HandCoins, title: "Withdraw", body: "Payout status with timestamps.", color: "#6d28d9", text: "#ffffff" },
+  { n: 5, Icon: CheckCircle, title: "See impact", body: "Monthly “where it went”.", color: "#1d4ed8", text: "#ffffff" },
+];
+
+/** "Proof, not promises": the positioning's five-step product story. */
+export function ProofBlock() {
   return (
-    <section className="container-tbt grid items-center gap-8 pb-14 md:grid-cols-[1fr_14rem]">
-      <div>
-        <h2 className="font-display text-2xl font-bold">A Level Playing Ground for Every Player</h2>
-        <p className="mt-3 text-ink-700">
-          Turn By Turn is built on taking turns: in order, one after another, everyone&apos;s turn coming round. Every ticket is recorded with a draw ID and a receipt,
-          results are published for every draw, and every payout is traceable in your transaction history. Same odds for everybody, from our kiosks to your phone.
-        </p>
-      </div>
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-[14rem] -rotate-3 overflow-hidden rounded-2xl shadow-lift">
-        <Image src="/brand/img/receipt-light.webp" alt="A Turn By Turn receipt reading Draw ID verified, receipt issued, payout traceable" fill sizes="14rem" className="object-cover" />
+    <section aria-labelledby="proof-heading" className="container-tbt pb-14">
+      <div className="bg-tbt-gradient relative isolate overflow-hidden rounded-3xl text-white shadow-card">
+        <DotClover className="absolute -right-16 -top-10 -z-10 h-80 w-[36rem] text-white/10" cols={40} rows={22} />
+        <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_16rem]">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-sun">Proof, not promises</p>
+            <h2 id="proof-heading" className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+              In life, ground no level. Here, everyone stands equal.
+            </h2>
+            <p className="mt-3 max-w-2xl text-white/90">
+              Every ticket gets a receipt ID and a timestamp. Every draw has a draw ID in a public archive. Every payout shows its status. No stories without receipts.
+            </p>
+            <ol className="mt-6 grid gap-3 sm:grid-cols-5">
+              {PROOF_STEPS.map(({ n, Icon, title, body, color, text }) => (
+                <li key={title} className="rounded-2xl bg-white p-3 text-ink-900">
+                  <span className="flex items-center gap-2">
+                    <span className="grid size-8 place-items-center rounded-lg font-display text-sm font-bold" style={{ background: color, color: text }}>
+                      {n}
+                    </span>
+                    <span className="font-semibold">{title}</span>
+                    <Icon weight="fill" className="ml-auto size-5 text-ink-400" aria-hidden />
+                  </span>
+                  <span className="mt-1.5 block text-sm text-ink-700">{body}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <PillLink href="/verify">Verify a ticket</PillLink>
+              <PillLink href="/results" tone="outline" className="border-white">
+                Results archive
+              </PillLink>
+              <PillLink href="/impact" tone="outline" className="border-white">
+                Where it went
+              </PillLink>
+            </div>
+          </div>
+          <div className="relative mx-auto aspect-[4/3] w-full max-w-[16rem] -rotate-3 overflow-hidden rounded-2xl shadow-lift">
+            <Image src="/brand/img/receipt-light.webp" alt="A Turn By Turn receipt reading Draw ID verified, receipt issued, payout traceable" fill sizes="16rem" className="object-cover" />
+          </div>
+        </div>
+        <div className="pop-stripe h-1.5" aria-hidden />
       </div>
     </section>
   );

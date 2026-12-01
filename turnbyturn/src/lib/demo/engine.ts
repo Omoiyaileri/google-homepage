@@ -152,7 +152,9 @@ export function settleTicket(s: DemoState, u: UserRecord, t: Ticket, at: number)
       at,
       kind: "win",
       title: `You won ${naira(winnings)} on ${game.name}`,
-      body: `Ticket #${t.id} won in draw ${drawId(game, t.drawNo)} (${fmtDateTime(drawTime(game, t.drawNo))}). Your winnings are in your cash balance.`,
+      body: `Ticket #${t.id}, draw ${drawId(game, t.drawNo)} (${fmtDateTime(drawTime(game, t.drawNo))}). ${outcomes
+        .map((o, i) => `Line ${i + 1}: ${o.hits} matched${o.bonusHit ? ` + ${game.bonus?.name ?? "bonus"}` : ""} → ${o.payout > 0 ? naira(o.payout) : "no prize"}`)
+        .join(". ")}. Payout status: Paid to your cash balance. Verify with ticket ID ${t.id}.`,
     });
   }
 }
