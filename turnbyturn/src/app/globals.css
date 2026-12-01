@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/*
+ * TurnByTurn design tokens — taken from the TBT Brand Guideline v1.0.
+ * Colour rules (guideline p.10–11):
+ *  - Body text on white/paper: ink-900, ink-700, ink-600 or green-deep only.
+ *  - Green Core is never a text colour and never carries body copy.
+ *  - On dark fields (green-deep, willow, ink-900) use white or green-wash text.
+ *  - Amber and red are status colours only (pending / void), never decoration.
+ *  - No gold, metallic or "fantasy" treatments.
+ */
+@theme {
+  --color-green-core: #009966;
+  --color-green-deep: #005c3d;
+  --color-willow: #003322;
+  --color-green-wash: #9fdbc7;
+  --color-ink-900: #212121;
+  --color-ink-700: #3d3d3d;
+  --color-ink-600: #5c5c5c;
+  --color-ink-400: #8a8a8a;
+  --color-ink-300: #c9c9c9;
+  --color-paper: #f7f5f0;
+  --color-white: #ffffff;
+
+  /* Status colours: use only to signal state, never as decoration. */
+  --color-pending: #8a5a00;
+  --color-pending-bg: #fdf3dc;
+  --color-void: #b42318;
+  --color-void-bg: #fdecea;
+
+  --font-display: "Syne Variable", "Syne", ui-sans-serif, system-ui, sans-serif;
+  /* Stand-in for Halyard Display (licensed). Swap here when the licence is in place. */
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(33 33 33 / 0.06), 0 8px 24px -12px rgb(33 33 33 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(33 33 33 / 0.08), 0 16px 40px -16px rgb(0 51 34 / 0.35);
+
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-slide-up: slide-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-ball-in: ball-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ball-in {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-green-core);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-green-wash);
+    color: var(--color-willow);
+  }
+  button, [role="button"], summary, label[for], select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .container-tbt {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 768px) {
+    .container-tbt { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1280px) {
+    .container-tbt { padding-inline: 2.5rem; }
+  }
+
+  /* The TBT gradient: a Green Deep field with a soft light arc (guideline p.10). */
+  .bg-tbt-gradient {
+    background-color: var(--color-willow);
+    background-image:
+      radial-gradient(120% 90% at 85% 115%, rgb(159 219 199 / 0.28) 0%, rgb(159 219 199 / 0) 45%),
+      radial-gradient(90% 120% at 10% -10%, var(--color-green-deep) 0%, rgb(0 92 61 / 0) 60%),
+      linear-gradient(135deg, var(--color-green-deep) 0%, var(--color-willow) 70%);
+  }
+
+  .receipt-edge {
+    --tooth: 10px;
+    -webkit-mask:
+      radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) 0 0 / var(--tooth) 51% repeat-x,
+      radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) 0 100% / var(--tooth) 51% repeat-x;
+    mask:
+      radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) 0 0 / var(--tooth) 51% repeat-x,
+      radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) 0 100% / var(--tooth) 51% repeat-x;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

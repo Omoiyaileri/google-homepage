@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { ReferView } from "@/components/account/ReferView";
+
+export const metadata: Metadata = { title: "Refer a friend" };
+
+export default function Page() {
+  return <ReferView />;
+}

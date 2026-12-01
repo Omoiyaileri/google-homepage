@@ -1,0 +1,361 @@
+import { drawUnique, randInt, seededRng } from "./rng";
+
+/**
+ * Sample TurnByTurn draw games. These are demo games: names, formats, schedules and prize
+ * tables are placeholders to be replaced with the operator's approved game rules.
+ * All times are West Africa Time (WAT, UTC+1, no daylight saving).
+ */
+
+export type GameKind = "lotto" | "nap" | "keno";
+export type GameTheme = "willow" | "deep" | "ink" | "core";
+
+export type Schedule =
+  | { kind: "weekly"; /** minutes from Monday 00:00 WAT */ slots: number[]; label: string }
+  | { kind: "interval"; minutes: number; label: string };
+
+export interface Game {
+  slug: string;
+  /** 4-digit code used in draw IDs: TBT-0001-284 */
+  code: string;
+  name: string;
+  /** Large mark shown on the game panel */
+  mark: string;
+  tagline: string;
+  kind: GameKind;
+  pool: number;
+  drawn: number;
+  pickMin: number;
+  pickMax: number;
+  bonus?: { name: string; pool: number };
+  schedule: Schedule;
+  /** Ticket sales close this many seconds before the draw */
+  cutoffSec: number;
+  stakes: number[];
+  minStake: number;
+  maxStake: number;
+  theme: GameTheme;
+  /** lotto: key "hits" or "hits+" (with bonus) -> multiplier, or "J" for jackpot */
+  lottoTiers?: Record<string, number | "J">;
+  /** nap: number of picks -> multiplier (all picks must be drawn) */
+  napTable?: Record<number, number>;
+  /** keno: spots -> hits -> multiplier */
+  kenoTable?: Record<number, Record<number, number>>;
+  jackpot?: { base: number; step: number; cycle: number; fullStake: number };
+  rules: string[];
+}
+
+const DAY = 1440;
+const daily = (...times: string[]) =>
+  Array.from({ length: 7 }, (_, d) => times.map((t) => d * DAY + toMin(t))).flat().sort((a, b) => a - b);
+const weekly = (days: number[], time: string) => days.map((d) => d * DAY + toMin(time)).sort((a, b) => a - b);
+function toMin(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+export const GAMES: Game[] = [
+  {
+    slug: "turn-5",
+    code: "0001",
+    name: "Turn 5 Jackpot",
+    mark: "5/49",
+    tagline: "Pick 5 + a Turn Ball. Twice a week, one big jackpot.",
+    kind: "lotto",
+    pool: 49,
+    drawn: 5,
+    pickMin: 5,
+    pickMax: 5,
+    bonus: { name: "Turn Ball", pool: 10 },
+    // Wednesday and Saturday, 20:00 WAT (Monday = day 0)
+    schedule: { kind: "weekly", slots: weekly([2, 5], "20:00"), label: "Wed & Sat, 20:00 WAT" },
+    cutoffSec: 300,
+    stakes: [100, 200, 500, 1000, 2000],
+    minStake: 100,
+    maxStake: 20000,
+    theme: "willow",
+    lottoTiers: { "5+": "J", "5": 10000, "4+": 1000, "4": 150, "3+": 50, "3": 10, "2+": 4, "2": 1 },
+    jackpot: { base: 50_000_000, step: 3_500_000, cycle: 10, fullStake: 1000 },
+    rules: [
+      "Pick 5 different numbers from 1 to 49 and 1 Turn Ball from 1 to 10.",
+      "Each draw picks 5 main numbers and 1 Turn Ball.",
+      "Prizes are your stake multiplied by the prize for your match. Match 2 or more to win.",
+      "Match 5 + Turn Ball for the jackpot. Stakes of ₦1,000 or more win the full jackpot; smaller stakes win a share in proportion to the stake.",
+      "Sales close 5 minutes before each draw.",
+    ],
+  },
+  {
+    slug: "daily-turn",
+    code: "0002",
+    name: "Daily Turn",
+    mark: "5/36",
+    tagline: "Pick 5 from 36. A draw every evening.",
+    kind: "lotto",
+    pool: 36,
+    drawn: 5,
+    pickMin: 5,
+    pickMax: 5,
+    schedule: { kind: "weekly", slots: daily("21:00"), label: "Every day, 21:00 WAT" },
+    cutoffSec: 300,
+    stakes: [50, 100, 200, 500, 1000],
+    minStake: 50,
+    maxStake: 20000,
+    theme: "deep",
+    lottoTiers: { "5": 25000, "4": 250, "3": 15, "2": 1 },
+    rules: [
+      "Pick 5 different numbers from 1 to 36.",
+      "Each draw picks 5 numbers.",
+      "Prizes are your stake multiplied by the prize for your match. Match 2 or more to win.",
+      "Sales close 5 minutes before each draw.",
+    ],
+  },
+  {
+    slug: "lucky-90",
+    code: "0003",
+    name: "Lucky 90",
+    mark: "90",
+    tagline: "The classic 5/90. Pick 2 to 5 numbers, win when they all play.",
+    kind: "nap",
+    pool: 90,
+    drawn: 5,
+    pickMin: 2,
+    pickMax: 5,
+    schedule: { kind: "weekly", slots: daily("13:00", "19:00"), label: "Every day, 13:00 & 19:00 WAT" },
+    cutoffSec: 120,
+    stakes: [50, 100, 200, 500, 1000],
+    minStake: 50,
+    maxStake: 20000,
+    theme: "ink",
+    napTable: { 2: 240, 3: 2100, 4: 6000, 5: 44000 },
+    rules: [
+      "Pick 2, 3, 4 or 5 different numbers from 1 to 90.",
+      "Each draw picks 5 numbers from 1 to 90.",
+      "You win when every number you picked is drawn. The more numbers you pick, the bigger the prize.",
+      "Sales close 2 minutes before each draw.",
+    ],
+  },
+  {
+    slug: "quick-turn",
+    code: "0004",
+    name: "Quick Turn",
+    mark: "Q",
+    tagline: "Pick 1 to 10 numbers from 80. A new draw every 5 minutes.",
+    kind: "keno",
+    pool: 80,
+    drawn: 20,
+    pickMin: 1,
+    pickMax: 10,
+    schedule: { kind: "interval", minutes: 5, label: "Every 5 minutes" },
+    cutoffSec: 15,
+    stakes: [50, 100, 200, 500],
+    minStake: 50,
+    maxStake: 5000,
+    theme: "core",
+    kenoTable: {
+      1: { 1: 3 },
+      2: { 2: 12 },
+      3: { 2: 1, 3: 40 },
+      4: { 2: 1, 3: 5, 4: 100 },
+      5: { 3: 2, 4: 15, 5: 400 },
+      6: { 3: 1, 4: 5, 5: 60, 6: 1500 },
+      7: { 4: 2, 5: 15, 6: 150, 7: 5000 },
+      8: { 5: 8, 6: 50, 7: 500, 8: 15000 },
+      9: { 5: 4, 6: 20, 7: 150, 8: 2500, 9: 30000 },
+      10: { 0: 2, 5: 2, 6: 10, 7: 50, 8: 500, 9: 5000, 10: 100000 },
+    },
+    rules: [
+      "Pick between 1 and 10 numbers (spots) from 1 to 80.",
+      "Each draw picks 20 numbers.",
+      "Your prize depends on how many spots you picked and how many of them are drawn. See the prize table.",
+      "Sales close 15 seconds before each draw.",
+    ],
+  },
+];
+
+export function getGame(slug: string): Game | undefined {
+  return GAMES.find((g) => g.slug === slug);
+}
+
+/* ------------------------------------------------------------------ */
+/* Schedules                                                           */
+/* ------------------------------------------------------------------ */
+
+/** Monday 5 January 2026, 00:00 WAT. Draw number 0 is the first slot after this. */
+export const EPOCH = Date.parse("2026-01-05T00:00:00+01:00");
+const WEEK_MS = 7 * 86_400_000;
+
+/** Time (epoch ms) of draw number n. */
+export function drawTime(game: Game, n: number): number {
+  const s = game.schedule;
+  if (s.kind === "interval") return EPOCH + (n + 1) * s.minutes * 60_000;
+  const len = s.slots.length;
+  const week = Math.floor(n / len);
+  return EPOCH + week * WEEK_MS + s.slots[((n % len) + len) % len] * 60_000;
+}
+
+/** Latest draw number whose draw time is <= t. */
+export function lastDrawNo(game: Game, t: number): number {
+  const s = game.schedule;
+  if (s.kind === "interval") return Math.floor((t - EPOCH) / (s.minutes * 60_000)) - 1;
+  const len = s.slots.length;
+  const week = Math.floor((t - EPOCH) / WEEK_MS);
+  const minute = (t - EPOCH - week * WEEK_MS) / 60_000;
+  let count = 0;
+  for (const slot of s.slots) if (slot <= minute) count++;
+  return week * len + count - 1;
+}
+
+/** The draw currently accepting tickets. */
+export function openDrawNo(game: Game, now: number): number {
+  return lastDrawNo(game, now + game.cutoffSec * 1000) + 1;
+}
+
+export function salesCloseAt(game: Game, n: number): number {
+  return drawTime(game, n) - game.cutoffSec * 1000;
+}
+
+export function drawId(game: Game, n: number): string {
+  return `TBT-${game.code}-${n + 1}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Results                                                             */
+/* ------------------------------------------------------------------ */
+
+export interface DrawResult {
+  numbers: number[];
+  bonus?: number;
+}
+
+const DRAW_SALT = "tbt-demo-draws-v1";
+
+/** Deterministic simulated result for draw n. Same draw, same numbers, on every device. */
+export function drawResult(game: Game, n: number): DrawResult {
+  const rng = seededRng(DRAW_SALT, game.slug, n);
+  const numbers = drawUnique(rng, game.drawn, game.pool).sort((a, b) => a - b);
+  const bonus = game.bonus ? randInt(rng, 1, game.bonus.pool) : undefined;
+  return { numbers, bonus };
+}
+
+const STATS: Record<string, { winners: [number, number]; avg: [number, number] }> = {
+  "turn-5": { winners: [4000, 19000], avg: [600, 1400] },
+  "daily-turn": { winners: [1500, 9000], avg: [500, 1200] },
+  "lucky-90": { winners: [600, 4800], avg: [2500, 7000] },
+  "quick-turn": { winners: [40, 420], avg: [400, 1800] },
+};
+
+/** Simulated winners and payout totals shown on results pages. */
+export function drawStats(game: Game, n: number): { winners: number; payout: number } {
+  const rng = seededRng("tbt-demo-stats-v1", game.slug, n);
+  const cfg = STATS[game.slug] ?? { winners: [100, 1000], avg: [500, 1000] };
+  const winners = randInt(rng, cfg.winners[0], cfg.winners[1]);
+  const avg = randInt(rng, cfg.avg[0], cfg.avg[1]);
+  return { winners, payout: Math.round((winners * avg) / 50) * 50 };
+}
+
+export function jackpotFor(game: Game, n: number): number | null {
+  if (!game.jackpot) return null;
+  const { base, step, cycle } = game.jackpot;
+  return base + (((n % cycle) + cycle) % cycle) * step;
+}
+
+/** Headline prize for a game's open draw. */
+export function headlinePrize(game: Game, n: number): { label: string; amount: number } {
+  const jp = jackpotFor(game, n);
+  if (jp) return { label: "Estimated jackpot", amount: jp };
+  return { label: "Win up to", amount: topMultiplier(game) * game.stakes[game.stakes.length - 1] };
+}
+
+export function topMultiplier(game: Game): number {
+  if (game.kind === "lotto") {
+    return Math.max(...Object.values(game.lottoTiers ?? {}).filter((v): v is number => typeof v === "number"));
+  }
+  if (game.kind === "nap") return Math.max(...Object.values(game.napTable ?? {}));
+  return Math.max(...Object.values(game.kenoTable ?? {}).flatMap((row) => Object.values(row)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Ticket lines                                                        */
+/* ------------------------------------------------------------------ */
+
+export interface Line {
+  numbers: number[];
+  bonus?: number;
+  stake: number;
+}
+
+export interface LineOutcome {
+  hits: number;
+  bonusHit: boolean;
+  multiplier: number;
+  jackpot: boolean;
+  payout: number;
+}
+
+export function evaluateLine(game: Game, line: Line, result: DrawResult, n: number): LineOutcome {
+  const drawn = new Set(result.numbers);
+  const hits = line.numbers.filter((x) => drawn.has(x)).length;
+  const bonusHit = game.bonus != null && line.bonus != null && line.bonus === result.bonus;
+  let multiplier = 0;
+  let jackpot = false;
+  let payout = 0;
+
+  if (game.kind === "lotto") {
+    const tier = game.lottoTiers?.[`${hits}${bonusHit ? "+" : ""}`] ?? (bonusHit ? game.lottoTiers?.[`${hits}`] : undefined);
+    if (tier === "J") {
+      jackpot = true;
+      const jp = jackpotFor(game, n) ?? 0;
+      const share = Math.min(1, line.stake / (game.jackpot?.fullStake ?? line.stake));
+      payout = Math.round(jp * share);
+    } else if (typeof tier === "number") {
+      multiplier = tier;
+      payout = Math.round(line.stake * tier);
+    }
+  } else if (game.kind === "nap") {
+    if (hits === line.numbers.length) {
+      multiplier = game.napTable?.[line.numbers.length] ?? 0;
+      payout = line.stake * multiplier;
+    }
+  } else {
+    multiplier = game.kenoTable?.[line.numbers.length]?.[hits] ?? 0;
+    payout = line.stake * multiplier;
+  }
+  return { hits, bonusHit, multiplier, jackpot, payout };
+}
+
+/** Rows for the prize table on the rules panel. */
+export function prizeRows(game: Game): Array<{ match: string; prize: string }> {
+  const x = (m: number) => `${m.toLocaleString("en-NG")}× stake`;
+  if (game.kind === "lotto") {
+    return Object.entries(game.lottoTiers ?? {}).map(([k, v]) => ({
+      match: k.endsWith("+") ? `${k.slice(0, -1)} + ${game.bonus?.name ?? "bonus"}` : `${k} numbers`,
+      prize: v === "J" ? "Jackpot" : x(v),
+    }));
+  }
+  if (game.kind === "nap") {
+    return Object.entries(game.napTable ?? {}).map(([k, v]) => ({ match: `Pick ${k}, all ${k} drawn`, prize: x(v) }));
+  }
+  return Object.entries(game.kenoTable ?? {}).map(([spots, row]) => ({
+    match: `${spots} spot${spots === "1" ? "" : "s"}`,
+    prize: Object.entries(row)
+      .map(([hits, m]) => `${hits} hit${hits === "1" ? "" : "s"}: ${m.toLocaleString("en-NG")}×`)
+      .join(" · "),
+  }));
+}
+
+export function pickInstruction(game: Game): string {
+  if (game.kind === "lotto") {
+    return game.bonus
+      ? `Pick ${game.pickMin} numbers from 1–${game.pool} and 1 ${game.bonus.name} from 1–${game.bonus.pool}.`
+      : `Pick ${game.pickMin} numbers from 1–${game.pool}.`;
+  }
+  if (game.kind === "nap") return `Pick ${game.pickMin} to ${game.pickMax} numbers from 1–${game.pool}.`;
+  return `Pick ${game.pickMin} to ${game.pickMax} spots from 1–${game.pool}.`;
+}
+
+/** Random valid selection for "Quick pick", using the caller's RNG (Math.random in event handlers). */
+export function quickPick(game: Game, rng: () => number, count?: number): { numbers: number[]; bonus?: number } {
+  const n = Math.min(game.pickMax, Math.max(game.pickMin, count ?? game.pickMin));
+  const numbers = drawUnique(rng, n, game.pool).sort((a, b) => a - b);
+  const bonus = game.bonus ? randInt(rng, 1, game.bonus.pool) : undefined;
+  return { numbers, bonus };
+}
