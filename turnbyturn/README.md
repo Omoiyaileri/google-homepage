@@ -80,6 +80,7 @@ From the TBT Brand Guideline v1.0, plus a pop palette added on request:
 - **Type:** Syne for headlines. **Instrument Sans stands in for Halyard Display** (a licensed Adobe font); swap `--font-sans` in `globals.css` once the licence is in place.
 - **Patterns and motif:** dot-clover and inclined-ring patterns are in `src/components/brand/Patterns.tsx`. The receipt motif (“DRAW ID … VERIFIED”) is in `src/components/ui/Receipt.tsx`.
 - **Imagery:** backgrounds, receipt, kiosk and poster photos in `public/brand/img/` are cropped from the guideline PDF's own artwork.
+- **Hero banners:** the home carousel uses the supplied banner artwork in `public/brand/banners/`. Each banner has a wide desktop crop (`<name>.webp`, 2000×870) and a phone crop of the text side (`<name>-mobile.webp`, 1030×820). To add a banner, add both files and an entry to `slides` in `src/components/home/BannerCarousel.tsx`.
 
 ## Positioning: proof over persuasion
 

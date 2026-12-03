@@ -1,105 +1,50 @@
 "use client";
 
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
-import { Lightning, SoccerBall } from "@phosphor-icons/react";
-import { Ball } from "@/components/ui/Ball";
+import { useEffect, useState } from "react";
 
 interface Slide {
   key: string;
+  /** Short name for the slide picker. */
   label: string;
   href: string;
-  /** A CSS background (image url or gradient). */
-  bg: string;
-  /** Darken the left side for legibility over photos. */
-  scrim?: boolean;
-  content: ReactNode;
+  /** The words on the banner artwork, read out by screen readers. */
+  alt: string;
 }
-
-const cta = "mt-4 inline-flex min-h-10 items-center rounded-full bg-sun px-5 text-sm font-bold uppercase tracking-wide text-night shadow-[0_3px_0_#c98a00]";
 
 const slides: Slide[] = [
   {
-    key: "level",
-    label: "A level playing ground",
-    href: "/lottery/turn-5",
-    bg: "url(/brand/img/bg-waves.webp) center / cover",
-    scrim: true,
-    content: (
-      <>
-        <div className="relative z-10 max-w-md">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-sun">We Rise.</p>
-          <p className="mt-1 font-display text-3xl font-bold leading-[1.05] sm:text-5xl">A Level Playing Ground</p>
-          <p className="mt-2 text-base text-white/90 sm:text-xl">Same odds for everybody. A receipt for every ticket.</p>
-          <span className={cta}>Play now</span>
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] [mask-image:linear-gradient(to_right,transparent,black_30%,black_85%,transparent)] sm:block">
-          <Image src="/brand/img/receipt-dark.webp" alt="" fill sizes="(min-width: 640px) 48vw, 0px" className="object-cover object-center" priority />
-        </div>
-      </>
-    ),
+    key: "level-playing-ground",
+    label: "Level playing ground",
+    href: "/lottery",
+    alt: "Fair and transparent. Level playing ground. Skill-based competition where every move counts. Play now.",
   },
   {
-    key: "bonus",
-    label: "Welcome bonus",
+    key: "instant-payouts",
+    label: "Instant payouts",
+    href: "/account/wallet",
+    alt: "Fast and secure. Instant payouts. Withdraw your winnings quickly with zero hassle. Start winning.",
+  },
+  {
+    key: "welcome-bonus",
+    label: "100% welcome bonus",
     href: "/promotions#welcome",
-    bg: "radial-gradient(50% 90% at 85% 100%, #ffc83d66, transparent 70%), linear-gradient(120deg, #b45309 0%, #dc2626 100%)",
-    content: (
-      <>
-        <div className="relative z-10 max-w-lg">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-sun">Your turn starts here</p>
-          <p className="mt-1 font-display text-3xl font-bold leading-[1.05] sm:text-5xl">100% Welcome Bonus</p>
-          <p className="mt-2 text-base text-white/95 sm:text-xl">Up to ₦10,000 on your first deposit. Clear terms.</p>
-          <span className={cta}>See the offer</span>
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-[4%] hidden h-[112%] w-[30%] sm:block">
-          <Image src="/brand/img/aboard-man.webp" alt="" fill sizes="(min-width: 640px) 30vw, 0px" className="rounded-t-[2rem] object-cover object-top [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
-        </div>
-      </>
-    ),
-  },
-  {
-    key: "quick",
-    label: "Quick Turn every 5 minutes",
-    href: "/lottery/quick-turn",
-    bg: "radial-gradient(45% 90% at 80% 50%, #ffc83d55, transparent 70%), linear-gradient(120deg, #9f1239 0%, #c2410c 100%)",
-    content: (
-      <>
-        <div className="relative z-10 max-w-md">
-          <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-sun">
-            <Lightning weight="fill" className="size-4" aria-hidden /> Every 5 minutes
-          </p>
-          <p className="mt-1 font-display text-3xl font-bold leading-[1.05] sm:text-5xl">Quick Turn</p>
-          <p className="mt-2 text-base text-white/95 sm:text-xl">See your ticket. See the result. Small joy still be joy.</p>
-          <span className={cta}>Play now</span>
-        </div>
-        <div className="pointer-events-none absolute right-[6%] top-1/2 hidden -translate-y-1/2 grid-cols-4 gap-2 sm:grid" aria-hidden>
-          {[7, 14, 22, 31, 38, 45, 59, 72].map((n, i) => (
-            <Ball key={n} n={n} size="lg" tone={i % 3 === 0 ? "bonus" : "drawn"} className="shadow-lift" />
-          ))}
-        </div>
-      </>
-    ),
-  },
-  {
-    key: "npfl",
-    label: "NPFL betting coming soon",
-    href: "/npfl",
-    bg: "radial-gradient(60% 120% at 80% 120%, #16a34a66, transparent 70%), linear-gradient(120deg, #1f1b18 0%, #7c2d12 100%)",
-    content: (
-      <>
-        <div className="relative z-10 max-w-md">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-sun">Coming soon</p>
-          <p className="mt-1 font-display text-3xl font-bold leading-[1.05] sm:text-5xl">NPFL Betting</p>
-          <p className="mt-2 text-base text-white/95 sm:text-xl">Back your club. Same odds for everybody.</p>
-          <span className={cta}>Join the waitlist</span>
-        </div>
-        <SoccerBall weight="fill" className="pointer-events-none absolute right-[10%] top-1/2 hidden size-56 -translate-y-1/2 -rotate-12 text-white drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)] sm:block" aria-hidden />
-      </>
-    ),
+    alt: "New player offer. 100% welcome bonus. Double your first deposit and start playing instantly. Claim bonus.",
   },
 ];
+
+/** Desktop artwork is 2000×870; phones get a tighter 1030×820 crop of the text side. */
+function bannerProps(s: Slide, first: boolean) {
+  const common = { alt: s.alt, sizes: "100vw", loading: "eager" as const, fetchPriority: first ? ("high" as const) : ("auto" as const) };
+  const {
+    props: { srcSet: desktop },
+  } = getImageProps({ ...common, src: `/brand/banners/${s.key}.webp`, width: 2000, height: 870 });
+  const {
+    props: { srcSet: mobile, ...img },
+  } = getImageProps({ ...common, src: `/brand/banners/${s.key}-mobile.webp`, width: 1030, height: 820 });
+  return { desktop, mobile, img };
+}
 
 /** Full-width banner strip, like the Infiniti home banner. */
 export function BannerCarousel() {
@@ -116,30 +61,48 @@ export function BannerCarousel() {
     <section
       aria-roledescription="carousel"
       aria-label="Featured"
-      className="relative bg-night"
+      className="relative overflow-hidden bg-night"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      {slides.map((s, i) => (
-        <Link
-          key={s.key}
-          href={s.href}
-          hidden={i !== index}
-          aria-roledescription="slide"
-          aria-label={`${i + 1} of ${slides.length}: ${s.label}`}
-          className="relative block h-[15.5rem] overflow-hidden text-white sm:h-[18rem] lg:h-[19.5rem]"
-          style={{ background: s.bg }}
-        >
-          {s.scrim && <div className="absolute inset-0 bg-gradient-to-r from-night/85 via-night/40 to-transparent" aria-hidden />}
-          <div className="container-tbt relative flex h-full items-center animate-fade-in pb-6">{s.content}</div>
-        </Link>
-      ))}
-      <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1">
+      {slides.map((s, i) => {
+        const { desktop, mobile, img } = bannerProps(s, i === 0);
+        return (
+          <div key={s.key} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} hidden={i !== index} className="relative">
+            {/* On screens wider than the artwork, a blurred copy fills the sides. */}
+            <div
+              aria-hidden
+              className="absolute inset-0 hidden scale-110 bg-cover bg-center blur-2xl min-[1440px]:block"
+              style={{ backgroundImage: `url(/brand/banners/${s.key}.webp)` }}
+            />
+            <Link href={s.href} className="relative mx-auto block max-w-[1440px] animate-fade-in focus-visible:outline-offset-[-4px]">
+              <picture>
+                <source media="(min-width: 640px)" srcSet={desktop} />
+                <source srcSet={mobile} />
+                <img
+                  {...img}
+                  alt={s.alt}
+                  className="block aspect-[1030/820] h-auto w-full sm:aspect-[2000/870] min-[1440px]:[mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+                />
+              </picture>
+            </Link>
+          </div>
+        );
+      })}
+      {/* Phones: dots sit bottom-right, clear of the banner's button. */}
+      <div className="absolute inset-x-0 bottom-1 flex justify-end gap-1 pr-2 sm:bottom-2 sm:justify-center sm:pr-0">
         {slides.map((s, i) => (
-          <button key={s.key} type="button" onClick={() => setIndex(i)} aria-label={`Show slide ${i + 1}: ${s.label}`} aria-current={i === index ? "true" : undefined} className="grid h-8 place-items-center px-1">
-            <span className={`block h-2 rounded-full transition-all ${i === index ? "w-7 bg-sun" : "w-2 bg-white/60"}`} />
+          <button
+            key={s.key}
+            type="button"
+            onClick={() => setIndex(i)}
+            aria-label={`Show slide ${i + 1}: ${s.label}`}
+            aria-current={i === index ? "true" : undefined}
+            className="grid h-8 place-items-center px-1"
+          >
+            <span className={`block h-2 rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-all ${i === index ? "w-7 bg-sun" : "w-2 bg-white/70"}`} />
           </button>
         ))}
       </div>
