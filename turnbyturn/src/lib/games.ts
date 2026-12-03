@@ -365,6 +365,21 @@ export function getGame(slug: string): Game | undefined {
   return GAMES.find((g) => g.slug === slug);
 }
 
+/**
+ * Thumbnail artwork (4:3, in `public/games/`). Games without one show their drawn logo instead.
+ * To add one: save `<slug>.webp` at 1200×900 and list it here.
+ */
+const THUMBS: Record<string, string> = {
+  "turn-5": "/games/turn-5.webp",
+  "daily-turn": "/games/daily-turn.webp",
+  "lucky-90": "/games/lucky-90.webp",
+  "quick-turn": "/games/quick-turn.webp",
+};
+
+export function gameThumb(game: Game): string | undefined {
+  return THUMBS[game.slug];
+}
+
 /* ------------------------------------------------------------------ */
 /* Schedules                                                           */
 /* ------------------------------------------------------------------ */

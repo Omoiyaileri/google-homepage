@@ -7,7 +7,7 @@ import { CheckCircle, HandCoins, Lightning, MagnifyingGlass, Receipt, SoccerBall
 import { useNow } from "@/lib/hooks";
 import { useDemo } from "@/lib/demo/store";
 import { useUi } from "@/components/providers/Providers";
-import { drawId, drawResult, drawStats, drawTime, gameVars, getGame, headlinePrize, lastDrawNo, openDrawNo, salesCloseAt, type Game } from "@/lib/games";
+import { drawId, drawResult, drawStats, drawTime, gameThumb, gameVars, getGame, headlinePrize, lastDrawNo, openDrawNo, salesCloseAt, type Game } from "@/lib/games";
 import { fmtDate, fmtTime, int, naira, pad } from "@/lib/format";
 import { CountdownBoxes, GameCountdown } from "@/components/ui/Countdown";
 import { Symbol } from "@/components/brand/Logo";
@@ -52,6 +52,7 @@ export function FeaturedDrawCard({ slug }: { slug: string }) {
   const n = now == null ? null : openDrawNo(game, now);
   const at = n == null ? null : drawTime(game, n);
   const prize = n == null ? null : headlinePrize(game, n);
+  const thumb = gameThumb(game);
   return (
     <article className="bg-game relative isolate flex min-h-[13rem] flex-col overflow-hidden rounded-xl p-4 text-white shadow-card sm:p-5" style={gameVars(game) as CSSProperties}>
       <DotClover className="absolute -right-10 -top-6 -z-10 h-[130%] w-[75%] text-white/15" cols={26} rows={20} />
@@ -66,9 +67,15 @@ export function FeaturedDrawCard({ slug }: { slug: string }) {
             )}
           </p>
         </div>
-        <div className="w-28 shrink-0 rounded-2xl bg-black/20 px-1 py-1.5 ring-2 ring-white/10 sm:w-36" aria-hidden>
-          <GameLogo game={game} tone="dark" className="h-auto w-full" />
-        </div>
+        {thumb ? (
+          <Link href={`/lottery/${game.slug}`} tabIndex={-1} aria-hidden className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-xl shadow-lift ring-2 ring-white/30 sm:w-40">
+            <Image src={thumb} alt="" fill sizes="160px" className="object-cover" />
+          </Link>
+        ) : (
+          <div className="w-28 shrink-0 rounded-2xl bg-black/20 px-1 py-1.5 ring-2 ring-white/10 sm:w-36" aria-hidden>
+            <GameLogo game={game} tone="dark" className="h-auto w-full" />
+          </div>
+        )}
       </div>
       <div className="mt-2">
         <CountdownBoxes target={n == null ? null : salesCloseAt(game, n)} size="sm" />
@@ -215,7 +222,13 @@ export function ResultCard({ game }: { game: Game }) {
     <article className="flex flex-col overflow-hidden rounded-xl bg-white shadow-card">
       <div className="bg-game relative isolate px-4 pb-4 pt-5 text-center text-white" style={gameVars(game) as CSSProperties}>
         <DotClover className="absolute inset-0 -z-10 h-full w-full text-white/15" cols={30} rows={14} />
-        <GameLogo game={game} tone="dark" className="mx-auto h-auto w-44" />
+        {gameThumb(game) ? (
+          <div className="relative mx-auto aspect-[4/3] w-44 overflow-hidden rounded-xl shadow-lift ring-2 ring-white/30">
+            <Image src={gameThumb(game)!} alt="" fill sizes="176px" className="object-cover" />
+          </div>
+        ) : (
+          <GameLogo game={game} tone="dark" className="mx-auto h-auto w-44" />
+        )}
         <h3 className="mt-2 text-lg font-semibold">{game.name}</h3>
         <p className="font-mono text-sm text-white/90">{n == null ? " " : `${drawId(game, n)} · ${fmtDate(drawTime(game, n))} ${fmtTime(drawTime(game, n))}`}</p>
       </div>
