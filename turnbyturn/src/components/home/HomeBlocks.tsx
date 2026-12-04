@@ -53,6 +53,39 @@ export function FeaturedDrawCard({ slug }: { slug: string }) {
   const at = n == null ? null : drawTime(game, n);
   const prize = n == null ? null : headlinePrize(game, n);
   const thumb = gameThumb(game);
+  const prizeLabel = prize?.label === "Estimated jackpot" ? "Estimated jackpot" : "Top prize (max stake)";
+
+  if (thumb) {
+    // The artwork is the card: full-width picture on top, draw details underneath.
+    return (
+      <article className="flex flex-col overflow-hidden rounded-xl text-white shadow-card" style={gameVars(game) as CSSProperties}>
+        <h3 className="sr-only">{game.name}</h3>
+        <Link href={`/lottery/${game.slug}`} tabIndex={-1} aria-hidden className="group relative block aspect-[4/3] overflow-hidden bg-night">
+          <Image src={thumb} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+        </Link>
+        <div className="bg-game relative isolate flex flex-1 flex-col p-4 sm:p-5">
+          <DotClover className="absolute -right-10 -top-6 -z-10 h-[140%] w-[75%] text-white/15" cols={26} rows={14} />
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+            <p className="text-sm leading-snug text-white/90">
+              Next draw
+              <br />
+              <strong className="font-semibold text-white">{at == null ? " " : `${fmtDate(at)} · ${fmtTime(at)}`}</strong>
+            </p>
+            <CountdownBoxes target={n == null ? null : salesCloseAt(game, n)} size="sm" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-sun">{prizeLabel}</p>
+          <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{prize ? naira(prize.amount) : "—"}</p>
+          <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+            <PillLink href={`/lottery/${game.slug}`}>Play Now</PillLink>
+            <Link href={`/results/${game.slug}`} className="text-sm font-semibold text-white underline underline-offset-2 hover:text-sun">
+              Draw history
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article className="bg-game relative isolate flex min-h-[13rem] flex-col overflow-hidden rounded-xl p-4 text-white shadow-card sm:p-5" style={gameVars(game) as CSSProperties}>
       <DotClover className="absolute -right-10 -top-6 -z-10 h-[130%] w-[75%] text-white/15" cols={26} rows={20} />
@@ -67,20 +100,14 @@ export function FeaturedDrawCard({ slug }: { slug: string }) {
             )}
           </p>
         </div>
-        {thumb ? (
-          <Link href={`/lottery/${game.slug}`} tabIndex={-1} aria-hidden className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-xl shadow-lift ring-2 ring-white/30 sm:w-40">
-            <Image src={thumb} alt="" fill sizes="160px" className="object-cover" />
-          </Link>
-        ) : (
-          <div className="w-28 shrink-0 rounded-2xl bg-black/20 px-1 py-1.5 ring-2 ring-white/10 sm:w-36" aria-hidden>
-            <GameLogo game={game} tone="dark" className="h-auto w-full" />
-          </div>
-        )}
+        <div className="w-28 shrink-0 rounded-2xl bg-black/20 px-1 py-1.5 ring-2 ring-white/10 sm:w-36" aria-hidden>
+          <GameLogo game={game} tone="dark" className="h-auto w-full" />
+        </div>
       </div>
       <div className="mt-2">
         <CountdownBoxes target={n == null ? null : salesCloseAt(game, n)} size="sm" />
       </div>
-      <p className="mt-3 text-sm font-semibold text-sun">{prize?.label === "Estimated jackpot" ? "Estimated jackpot" : "Top prize (max stake)"}</p>
+      <p className="mt-3 text-sm font-semibold text-sun">{prizeLabel}</p>
       <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{prize ? naira(prize.amount) : "—"}</p>
       <div className="mt-auto flex items-center justify-between gap-3 pt-3">
         <PillLink href={`/lottery/${game.slug}`}>Play Now</PillLink>
@@ -99,7 +126,7 @@ export function LiveDrawPanel({ slug = "quick-turn" }: { slug?: string }) {
   const last = now == null ? null : lastDrawNo(game, now);
   const result = last == null ? null : drawResult(game, last);
   return (
-    <Link href={`/lottery/${game.slug}`} className="relative isolate flex h-full min-h-[22rem] flex-col overflow-hidden rounded-xl bg-night p-5 text-white shadow-card">
+    <Link href={`/lottery/${game.slug}`} className="relative isolate flex min-h-[22rem] flex-col overflow-hidden rounded-xl bg-night p-5 text-white shadow-card lg:sticky lg:top-24">
       <div className="bg-game absolute inset-x-0 top-0 -z-10 h-1/2 opacity-80" style={gameVars(game) as CSSProperties} aria-hidden />
       <RingPattern id="live-rings" className="absolute inset-0 -z-10 text-white" opacity={0.07} />
       <div className="flex items-center justify-between">
@@ -218,20 +245,28 @@ export function ResultCard({ game }: { game: Game }) {
   const n = now == null ? null : lastDrawNo(game, now);
   const r = n == null ? null : drawResult(game, n);
   const stats = n == null ? null : drawStats(game, n);
+  const thumb = gameThumb(game);
+  const drawLine = n == null ? " " : `${drawId(game, n)} · ${fmtDate(drawTime(game, n))} ${fmtTime(drawTime(game, n))}`;
   return (
     <article className="flex flex-col overflow-hidden rounded-xl bg-white shadow-card">
-      <div className="bg-game relative isolate px-4 pb-4 pt-5 text-center text-white" style={gameVars(game) as CSSProperties}>
-        <DotClover className="absolute inset-0 -z-10 h-full w-full text-white/15" cols={30} rows={14} />
-        {gameThumb(game) ? (
-          <div className="relative mx-auto aspect-[4/3] w-44 overflow-hidden rounded-xl shadow-lift ring-2 ring-white/30">
-            <Image src={gameThumb(game)!} alt="" fill sizes="176px" className="object-cover" />
+      {thumb ? (
+        <>
+          <div className="relative aspect-[4/3] overflow-hidden bg-night">
+            <Image src={thumb} alt="" fill sizes="(min-width: 1024px) 390px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
           </div>
-        ) : (
+          <div className="bg-game px-4 py-2.5 text-center text-white" style={gameVars(game) as CSSProperties}>
+            <h3 className="sr-only">{game.name}</h3>
+            <p className="font-mono text-sm">{drawLine}</p>
+          </div>
+        </>
+      ) : (
+        <div className="bg-game relative isolate px-4 pb-4 pt-5 text-center text-white" style={gameVars(game) as CSSProperties}>
+          <DotClover className="absolute inset-0 -z-10 h-full w-full text-white/15" cols={30} rows={14} />
           <GameLogo game={game} tone="dark" className="mx-auto h-auto w-44" />
-        )}
-        <h3 className="mt-2 text-lg font-semibold">{game.name}</h3>
-        <p className="font-mono text-sm text-white/90">{n == null ? " " : `${drawId(game, n)} · ${fmtDate(drawTime(game, n))} ${fmtTime(drawTime(game, n))}`}</p>
-      </div>
+          <h3 className="mt-2 text-lg font-semibold">{game.name}</h3>
+          <p className="font-mono text-sm text-white/90">{drawLine}</p>
+        </div>
+      )}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1.5">
           {r?.numbers.map((x) => (
